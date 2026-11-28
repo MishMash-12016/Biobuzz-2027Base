@@ -14,6 +14,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.Actions.ConditionalAction;
 import org.firstinspires.ftc.teamcode.Librarys.MecanumDrive;
 import org.firstinspires.ftc.teamcode.RobotSystem;
+import org.firstinspires.ftc.teamcode.Subsystem.DriveTrain;
+import org.firstinspires.ftc.teamcode.vision.LimelightTuning;
 
 @Config
 @Autonomous(group = "AutonomousRed")
@@ -40,6 +42,7 @@ public class AutoRedShootMoveShootPark extends LinearOpMode {
   @Override
   public void runOpMode() throws InterruptedException {
 
+    LimelightTuning.ALLIANCE = LimelightTuning.Alliance.RED;
     // Init for the Drivetrain and establishing an Initial Position
     Pose2d initialPose = new Pose2d(62, -37, Math.toRadians(0));
     MecanumDrive drive = new MecanumDrive(hardwareMap, initialPose);
@@ -57,33 +60,38 @@ public class AutoRedShootMoveShootPark extends LinearOpMode {
     waitForStart();
     if (isStopRequested()) return;
 
-    Actions.runBlocking(
-        new ParallelAction(
-            // Continuous PIDF shooter action running in parallel with all other actions
-            robotSystem.shooter.continuousAction(),
+    try {
+      Actions.runBlocking(
+          new ParallelAction(
+              // Continuous PIDF shooter action running in parallel with all other actions
+              robotSystem.shooter.continuousAction(),
 
-            // Main autonomous sequence
-            new SequentialAction(
-                // 1. stopper up
-                robotSystem.stopper.upAction(),
-                    ActionShootOnePosition,
+              // Main autonomous sequence
+              new SequentialAction(
+                  // 1. stopper up
+                  robotSystem.stopper.upAction(),
+                      ActionShootOnePosition,
 
-                // 2. shooter spin (switches targetVel to SHOOTER_VELOCITY)
-                robotSystem.shooter.spinAction(SHOOTER_VELOCITY),
+                  // 2. shooter spin (switches targetVel to SHOOTER_VELOCITY)
+                  robotSystem.shooter.spinAction(SHOOTER_VELOCITY),
 
-                // 3. wait (time for shooter to accelerate to speed)
-                // TODO: wait until shooter get to vel
-                new SleepAction(WAIT_SHOOTER_SPIN),
+                  // 3. wait (time for shooter to accelerate to speed)
+                  // TODO: wait until shooter get to vel
+                  new SleepAction(WAIT_SHOOTER_SPIN),
 
-                // 4. stopper down
-                    ActionShoot(robotSystem),
-                ActionIntakeFromGarden,
-                new SleepAction(1),
-                ActionScoreIntakeFromGurden,
-                new ConditionalAction(()->robotSystem.aprilTag.isRedAudience(), ActionHiveUp, ActionHiveDown)),
-                robotSystem.intake.stopAction(),
-                robotSystem.shooter.stopAction()
-        ));
+                  // 4. stopper down
+                      ActionShoot(robotSystem),
+                  ActionIntakeFromGarden,
+                  new SleepAction(1),
+                  ActionScoreIntakeFromGurden,
+                  new ConditionalAction(() -> robotSystem.aprilTag.isTipRedAudience(), ActionHiveUp, ActionHiveDown),
+                  robotSystem.intake.stopAction(),
+                  robotSystem.shooter.stopAction())
+          ));
+    } finally {
+      drive.updatePoseEstimate();
+      DriveTrain.savePoseFromAuto(drive.localizer.getPose());
+    }
 
 
   }
@@ -113,7 +121,6 @@ ScoreIntakeFromGarden=
         ScoreIntakeFromGarden.endTrajectory()
             .fresh()
             .setTangent(Math.toRadians(180))
-            .splineToLinearHeading(new Pose2d(54, -36, Math.toRadians(330)), Math.toRadians(90))
             .splineToSplineHeading(new Pose2d(10, -42, Math.toRadians(180)), Math.toRadians(180))
             .splineTo(new Vector2d(-41, -21), Math.toRadians(110))
             .splineTo(new Vector2d(-56, -10), Math.toRadians(180));

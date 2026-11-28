@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.Subsystem;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
-
 import androidx.annotation.NonNull;
 
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
@@ -71,6 +69,15 @@ public class Intake extends SubsystemBase {
         }
     }
 
+    public Action collectAction() {
+        return new Collect();
+    }
 
+    public Action ejectAction() {
+        return new Eject();
+    }
 
+    public Action stopAction() {
+        return new Stop();
+    }
 }

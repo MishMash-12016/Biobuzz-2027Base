@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class Transfer   {
-    private static DcMotor transfer;
+    private  DcMotor transfer;
 
     public Transfer() {}
 

@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.Subsystem.Stopper;
 
-@TeleOp
+@TeleOp(name = "StooperTest", group = "Test")
 @Config
 public class StooperTest extends LinearOpMode {
     @Override

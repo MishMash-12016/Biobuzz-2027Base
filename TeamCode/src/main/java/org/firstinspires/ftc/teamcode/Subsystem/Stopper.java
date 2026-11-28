@@ -18,6 +18,7 @@ public class Stopper  {
     public static double up = 0.9;
 
     public void init(HardwareMap hardwareMap ){
+        Dashboard = FtcDashboard.getInstance();
         servo = hardwareMap.get(Servo.class, "stopper");
         servo.scaleRange(0.0, 1.0);
     }
@@ -52,13 +53,16 @@ public class Stopper  {
         }
     }
 
+    public Action upAction() { return new Up(); }
+
+    public Action downAction() { return new Down(); }
+
     public void PosePacket(){
+        if (Dashboard == null || servo == null) return;
         TelemetryPacket posepacket = new TelemetryPacket();
         posepacket.put("Servo Position" , Stopper.servo.getPosition());
-        posepacket.put("Servo Current" , Stopper.servo.getDirection());
-
+        posepacket.put("Servo Direction" , Stopper.servo.getDirection());
         Dashboard.sendTelemetryPacket(posepacket);
-        Dashboard.updateConfig();
     }
 
 
