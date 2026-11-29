@@ -4,17 +4,15 @@ import com.acmerobotics.dashboard.config.Config;
 
 @Config
 public final class LimelightTuning {
-    public static boolean FIELD_CONFIGURED = false;
-    // למדוד במטרים
-    public static double START_X_METERS = 0.0;
-    // למדוד במטרים
-    public static double START_Y_METERS = 0.0;
-    // למדוד במעלות
+    // לשנות אם מתחילים באוטונומי / בעמדה אחרת (אחרי אוטונומי נשמר אוטומטית)
+    public static boolean FIELD_CONFIGURED = true;
+    public static double START_X_METERS = 1.575;
+    public static double START_Y_METERS = -0.940;
     public static double START_HEADING_DEG = 0.0;
 
     public static int APRIL_TAG_PIPELINE = 0;
     public static int HIVE_TAG_ID = -1;
-    public static boolean ENABLE_MEGATAG2 = false;
+    public static boolean ENABLE_MEGATAG2 = true;
     public static double CORRECTION_WEIGHT = 0.50;
     public static double MAX_POSITION_ERROR_METERS = 0.30;
     public static double MAX_TURN_SPEED_DEG_PER_SEC = 180.0;
@@ -32,7 +30,7 @@ public final class LimelightTuning {
     public static double CAMERA_PITCH_DEGREES = 30.0;
     public static double LENS_HEIGHT_METERS = 0.30;
 
-    public static double TARGET_HEIGHT_METERS = 1.524;//דרוש בדיקה
+    public static double TARGET_HEIGHT_METERS = 1.2722;
 
     public static final String LIMELIGHT_HARDWARE_NAME = "limelight";
     public static final double CAMERA_FORWARD_METERS = -0.15;
@@ -56,18 +54,24 @@ public final class LimelightTuning {
     }
 
     public static final class HivePosition {
-        // למדוד במטרים
         public double xMeters = 0.0;
-        // למדוד במטרים
         public double yMeters = 0.0;
         public boolean configured = false;
+
+        public HivePosition() {}
+
+        public HivePosition(double xMeters, double yMeters, boolean configured) {
+            this.xMeters = xMeters;
+            this.yMeters = yMeters;
+            this.configured = configured;
+        }
     }
 
     public static Alliance ALLIANCE = Alliance.RED;
-    public static HivePosition RED_AUDIENCE = new HivePosition();
-    public static HivePosition RED_SCORING = new HivePosition();
-    public static HivePosition BLUE_AUDIENCE = new HivePosition();
-    public static HivePosition BLUE_SCORING = new HivePosition();
+    public static HivePosition RED_AUDIENCE = new HivePosition(0.4154, -0.3237, true);
+    public static HivePosition RED_SCORING = new HivePosition(-0.4154, -0.3237, true);
+    public static HivePosition BLUE_AUDIENCE = new HivePosition(0.4154, 0.3241, true);
+    public static HivePosition BLUE_SCORING = new HivePosition(-0.4154, 0.3241, true);
 
     public static HivePosition getHivePosition(HiveTarget target) {
         switch (target) {

@@ -120,6 +120,8 @@ public class ManualDrive extends LinearOpMode {
         } finally {
             dt.driveRobotCentric(0.0, 0.0, 0.0);
             shooter.stop();
+            Intake.stop();
+            transfer.stop();
             odometry.close();
             hiveCamera.stop();
         }
