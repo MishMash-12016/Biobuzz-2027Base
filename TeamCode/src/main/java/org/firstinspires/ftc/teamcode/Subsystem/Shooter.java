@@ -94,6 +94,14 @@ public class Shooter {
     public void spin(double vel) {
         applyPIDF(vel);
     }
+    public boolean getToVel(double vel) {
+        applyPIDF(vel);
+        while (true){
+            if (ShooterL.getVelocity() >= vel-50){
+                return true;
+            }
+        }
+    }
 
     public void setVoltage(double power) {
         ShooterL.setPower(power);

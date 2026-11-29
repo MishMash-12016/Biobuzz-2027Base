@@ -21,22 +21,19 @@ public class MeepMeep {
             .setConstraints(50, 50, 50, 50, 17.5)
             .followTrajectorySequence(drive ->
                 drive
-                    .trajectorySequenceBuilder(new Pose2d(62, -37, Math.toRadians(0)))
-                    // Intake from garden
-                    .lineToLinearHeading(new Pose2d(54, -37, Math.toRadians(330)))
-                    .waitSeconds(1)
+                    .trajectorySequenceBuilder(new Pose2d(62, -13, Math.toRadians(0)))
+                        .setTangent(Math.toRadians(180))
+                        .splineToLinearHeading(new Pose2d(61, -60.5, Math.toRadians(0)), Math.toRadians(0))
+
+                        .setTangent(Math.toRadians(180))
+                        .splineToLinearHeading(new Pose2d(62, -13, Math.toRadians(0)), Math.toRadians(50))
+                        .waitSeconds(0.3)
 
 
-                   .setTangent(Math.toRadians(270))
-                   .splineToLinearHeading(
-                      new Pose2d(61, -60.5, Math.toRadians(0)), Math.toRadians(0))
-                   .setTangent(Math.toRadians(180))
-                               .splineToLinearHeading(
-                       new Pose2d(54, -36, Math.toRadians(330)), Math.toRadians(90))
 
-                        .setTangent(Math.toRadians(200))
-                        .splineToLinearHeading(
-                                new Pose2d(-25, -57, Math.toRadians(30)), Math.toRadians(200))
+
+
+
                     //
                     //                            // Go Park
                    // .splineToSplineHeading(

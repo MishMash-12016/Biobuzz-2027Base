@@ -24,6 +24,7 @@ public class AutoRedShootGardenParkMeepMeep {
             .followTrajectorySequence(drive ->
                 drive
                     .trajectorySequenceBuilder(new Pose2d(62, -13, 0))
+                    .lineToLinearHeading(new Pose2d(52,-13,Math.toRadians(0)))
                     // Intake from garden
                     .setTangent(Math.toRadians(230))
                     .splineToLinearHeading(
@@ -38,7 +39,6 @@ public class AutoRedShootGardenParkMeepMeep {
                     //                            // Go Park
                     .setTangent(Math.toRadians(240))
                     .splineToLinearHeading(new Pose2d(-24, -56, 0), Math.toRadians(180))
-
                     .build());
 
     Image img;

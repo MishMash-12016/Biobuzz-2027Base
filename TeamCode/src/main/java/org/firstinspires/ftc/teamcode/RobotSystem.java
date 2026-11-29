@@ -39,8 +39,8 @@ public class RobotSystem {
         transfer = new Transfer();
         transfer.init(hardwareMap);
 
-        aprilTag  = new AprilTag ();
-        aprilTag.init(hardwareMap);
+//        aprilTag  = new AprilTag ();
+//        aprilTag.init(hardwareMap);
     }
 
 

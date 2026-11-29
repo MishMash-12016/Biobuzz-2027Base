@@ -25,6 +25,7 @@ public class StooperTest extends LinearOpMode {
                 stooper.up();
             }
 
+            stooper.printServoPosition();
         }
     }
 }

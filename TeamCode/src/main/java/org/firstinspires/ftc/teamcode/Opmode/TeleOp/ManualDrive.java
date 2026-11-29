@@ -69,15 +69,15 @@ public class ManualDrive extends LinearOpMode {
             }
 
             // Stopper
-            if (gamepad1.y) {
+            if (gamepad1.dpad_up) {
                 stopper.up();
             }
 
-            if (gamepad1.a) {
+            if (gamepad1.dpad_down) {
                 stopper.down();
             }
 
-            
+            stopper.printServoPosition();
             shooter.printVelocity();
             telemetry.addData("X",gamepad1.left_stick_x);
             telemetry.addData("Y",gamepad1.left_stick_y);
