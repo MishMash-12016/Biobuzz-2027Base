@@ -26,8 +26,11 @@ public class MeepMeep {
                         .splineToLinearHeading(new Pose2d(61, -60.5, Math.toRadians(0)), Math.toRadians(0))
 
                         .setTangent(Math.toRadians(180))
-                        .splineToLinearHeading(new Pose2d(62, -13, Math.toRadians(0)), Math.toRadians(50))
-                        .waitSeconds(0.3)
+                        .splineToSplineHeading(new Pose2d(0, -52, Math.toRadians(180)), Math.toRadians(180))
+                        .setTangent(Math.toRadians(180))
+                         .splineTo(new Vector2d(-54, -17), Math.toRadians(180))
+
+
 
 
 

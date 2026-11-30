@@ -24,21 +24,21 @@ public class AutoRedShootGardenParkMeepMeep {
             .followTrajectorySequence(drive ->
                 drive
                     .trajectorySequenceBuilder(new Pose2d(62, -13, 0))
-                    .lineToLinearHeading(new Pose2d(52,-13,Math.toRadians(0)))
+                    .lineToLinearHeading(new Pose2d(51,-13,Math.toRadians(0)))
                     // Intake from garden
-                    .setTangent(Math.toRadians(230))
+                    .setTangent(Math.toRadians(250))
                     .splineToLinearHeading(
                         new Pose2d(61, -60.5, Math.toRadians(0)), Math.toRadians(0))
 
                     // Go to score Gurden Intake
-                    .setTangent(Math.toRadians(180))
-                    .splineToLinearHeading(
-                        new Pose2d(62, -13, Math.toRadians(0)), Math.toRadians(50))
-                    .waitSeconds(0.3)
+                 //   .setTangent(Math.toRadians(180))
+                 //   .splineToLinearHeading(
+                    //    new Pose2d(62, -13, Math.toRadians(0)), Math.toRadians(50))
+                  //  .waitSeconds(0.3)
                     //
                     //                            // Go Park
-                    .setTangent(Math.toRadians(240))
-                    .splineToLinearHeading(new Pose2d(-24, -56, 0), Math.toRadians(180))
+                //    .setTangent(Math.toRadians(240))
+                   // .splineToLinearHeading(new Pose2d(-24, -56, 0), Math.toRadians(180))
                     .build());
 
     Image img;

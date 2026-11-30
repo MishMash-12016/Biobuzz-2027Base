@@ -27,6 +27,7 @@ public class RedOneTipAndPark extends LinearOpMode {
 
     // Init for the Drivetrain and establishing an Initial Position
     Pose2d startPose = new Pose2d(62, -13, Math.toRadians(0));
+    Pose2d shootPose = new Pose2d(54, -13, Math.toRadians(0));
     MecanumDrive drive = new MecanumDrive(hardwareMap, startPose);
 
     RobotSystem robotSystem = new RobotSystem();
@@ -38,12 +39,12 @@ public class RedOneTipAndPark extends LinearOpMode {
             drive
                .actionBuilder(startPose)
                .setTangent(180)
-               .splineToLinearHeading(new Pose2d(52,-13 ,Math.toRadians(0)),180);
+               .splineToLinearHeading(shootPose,Math.toRadians(180));
 
     TrajectoryActionBuilder FromScoreToGarden =
         drive
-            .actionBuilder(startPose)
-            .setTangent(Math.toRadians(180))
+            .actionBuilder(shootPose)
+            .setTangent(Math.toRadians(250))
             .splineToLinearHeading(new Pose2d(61, -60.5, Math.toRadians(0)), Math.toRadians(0));
 
     TrajectoryActionBuilder fromGardenToShoot =
@@ -66,7 +67,7 @@ public class RedOneTipAndPark extends LinearOpMode {
 
     Action ActionFromStartToScore = fromStartToScore.build();
     Action ActionIntakeFromGarden = FromScoreToGarden.build();
-    Action ActionScoreIntakeFromGurden = fromGardenToShoot.build();
+    Action ActionScoreIntakeFromGarden = fromGardenToShoot.build();
     Action ActionPark = fromShootToPark.build();
 
     waitForStart();
@@ -110,7 +111,7 @@ public class RedOneTipAndPark extends LinearOpMode {
 
                 new SleepAction(1),
 
-                ActionScoreIntakeFromGurden,
+                ActionScoreIntakeFromGarden,
 
                 robotSystem.stopper.downAction(),
 

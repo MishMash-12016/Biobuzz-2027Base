@@ -1,3 +1,4 @@
+/*
 package org.firstinspires.ftc.teamcode.Opmode.Auto.Red;
 
 import com.acmerobotics.dashboard.config.Config;
@@ -40,12 +41,15 @@ public class RedTwoTipAndPark extends LinearOpMode {
                 .setTangent(Math.toRadians(180))
                 .splineToLinearHeading(new Pose2d(61, -60.5, Math.toRadians(0)), Math.toRadians(0));
 
-        TrajectoryActionBuilder fromGardenToShoot =
-             FromStartToGarden.endTrajectory()
-                 .fresh()
-                 .setTangent(Math.toRadians(180))
-                 .splineToLinearHeading(new Pose2d(62, -13, Math.toRadians(0)), Math.toRadians(50))
-                 .waitSeconds(0.3);
+        TrajectoryActionBuilder FromGardenToStart=
+                FromStartToGarden.endTrajectory()
+                        .fresh()
+                        .setTangent(Math.toRadians(180))
+                        .splineToLinearHeading(new Pose2d(62, -13, Math.toRadians(0)), Math.toRadians(50));
+
+        TrajectoryActionBuilder FromStartToOtherSide=
+
+
 
         // endregion
 
@@ -53,7 +57,9 @@ public class RedTwoTipAndPark extends LinearOpMode {
         telemetry.update();
 
         Action ActionIntakeFromGarden = FromStartToGarden.build();
-        Action ActionScoreIntakeFromGurden = fromGardenToShoot.build();
+        Action ActionFromGardenToStart = FromGardenToStart.build();
+        Action ActionFromStartToOtherSide = FromStartToOtherSide.build();
+
 
         waitForStart();
 
@@ -94,7 +100,6 @@ public class RedTwoTipAndPark extends LinearOpMode {
 
                     new SleepAction(1),
 
-                    ActionScoreIntakeFromGurden,
 
                     robotSystem.stopper.downAction(),
 
@@ -124,3 +129,4 @@ public class RedTwoTipAndPark extends LinearOpMode {
         return true;
     }
 }
+*/
