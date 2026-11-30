@@ -18,7 +18,7 @@ import org.firstinspires.ftc.teamcode.RobotSystem;
 @Autonomous(group = "AutonomousRed")
 public class RedOneTipAndPark extends LinearOpMode {
 
-  public static double SHOOTER_VELOCITY = 1165;
+  public static double SHOOTER_VELOCITY = 1150;
   public static double WAIT_SHOOTER_SPIN = 1.5;
   public static double INTAKE_TRANSFER_TIME = 2.0;
 
@@ -27,7 +27,7 @@ public class RedOneTipAndPark extends LinearOpMode {
 
     // Init for the Drivetrain and establishing an Initial Position
     Pose2d startPose = new Pose2d(62, -13, Math.toRadians(0));
-    Pose2d shootPose = new Pose2d(54, -13, Math.toRadians(0));
+    Pose2d shootPose = new Pose2d(61, -13, Math.toRadians(0));
     MecanumDrive drive = new MecanumDrive(hardwareMap, startPose);
 
     RobotSystem robotSystem = new RobotSystem();
@@ -36,9 +36,9 @@ public class RedOneTipAndPark extends LinearOpMode {
     // region TRAJECTORY
 
     TrajectoryActionBuilder fromStartToScore =
-            drive
+         drive
                .actionBuilder(startPose)
-               .setTangent(180)
+              .setTangent(180)
                .splineToLinearHeading(shootPose,Math.toRadians(180));
 
     TrajectoryActionBuilder FromScoreToGarden =
@@ -51,7 +51,7 @@ public class RedOneTipAndPark extends LinearOpMode {
         FromScoreToGarden.endTrajectory()
             .fresh()
             .setTangent(Math.toRadians(180))
-            .splineToLinearHeading(new Pose2d(62, -13, Math.toRadians(0)), Math.toRadians(50))
+            .splineToLinearHeading(shootPose, Math.toRadians(50))
             .waitSeconds(0.3);
 
     TrajectoryActionBuilder fromShootToPark =
@@ -87,7 +87,7 @@ public class RedOneTipAndPark extends LinearOpMode {
                 // 2. shooter spin (switches targetVel to SHOOTER_VELOCITY)
                 robotSystem.shooter.spinAction(SHOOTER_VELOCITY),
 
-                ActionFromStartToScore,
+               ActionFromStartToScore,
 
                 // 3. wait (time for shooter to accelerate to speed)
                 // TODO: wait until shooter get to vel
