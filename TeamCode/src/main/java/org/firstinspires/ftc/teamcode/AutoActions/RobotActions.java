@@ -8,6 +8,7 @@ import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
 
 import org.firstinspires.ftc.teamcode.RobotSystem;
+import org.firstinspires.ftc.teamcode.Subsystem.FlowerIntake;
 import org.firstinspires.ftc.teamcode.Subsystem.Intake;
 import org.firstinspires.ftc.teamcode.Subsystem.Stopper;
 import org.firstinspires.ftc.teamcode.Subsystem.Transfer;
@@ -23,7 +24,8 @@ public class RobotActions {
                     Stopper.Up.up(),
                     new SleepAction(3),
                     Intake.Collect.collect(),
-                    Transfer.RunTransfer.runTransfer()
+                    Transfer.RunTransfer.runTransfer(),
+                    FlowerIntake.Up.up()
             );
             return true;
         }
@@ -41,7 +43,8 @@ public class RobotActions {
                     Stopper.Down.down(),
                     new SleepAction(3),
                     Intake.Collect.collect(),
-                    Transfer.RunTransfer.runTransfer()
+                    Transfer.RunTransfer.runTransfer(),
+                    FlowerIntake.Down.down()
             );
             return false;
         }

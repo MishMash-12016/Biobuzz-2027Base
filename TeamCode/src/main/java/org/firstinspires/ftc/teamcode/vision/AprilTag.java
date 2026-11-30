@@ -37,8 +37,7 @@ public class AprilTag {
     public static boolean isWorking(LLResult result){
         return result != null && result.isValid();
     }
-    public boolean isBlueAudience(){
-        return seeID(blueAudienceID);
+    public boolean isBlueAudience(){return seeID(blueAudienceID);
     }
     public boolean isRedAudience(){
         return seeID(redAudienceID);
