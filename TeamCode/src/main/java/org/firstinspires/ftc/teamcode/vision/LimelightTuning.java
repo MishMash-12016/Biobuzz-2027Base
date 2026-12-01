@@ -11,7 +11,6 @@ public final class LimelightTuning {
     public static double START_HEADING_DEG = 0.0;
 
     public static int APRIL_TAG_PIPELINE = 0;
-    public static int HIVE_TAG_ID = -1;
     public static boolean ENABLE_MEGATAG2 = true;
     public static double CORRECTION_WEIGHT = 0.50;
     public static double MAX_POSITION_ERROR_METERS = 0.30;
@@ -28,7 +27,7 @@ public final class LimelightTuning {
     public static double MAX_TURN_POWER = 0.30;
 
     public static double CAMERA_PITCH_DEGREES = 30.0;
-    public static double LENS_HEIGHT_METERS = 0.30;
+    public static double LENS_HEIGHT_METERS = 0.31;
 
     public static double TARGET_HEIGHT_METERS = 1.2722;
 

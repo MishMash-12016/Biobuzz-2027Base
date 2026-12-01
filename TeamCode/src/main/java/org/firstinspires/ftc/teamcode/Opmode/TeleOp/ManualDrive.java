@@ -78,7 +78,8 @@ public class ManualDrive extends LinearOpMode {
                     hiveAim.cancelTurn();
                 }
 
-                if (!hiveAim.updateTurn(dt)) {
+                boolean aiming = hiveAim.updateTurn(dt);
+                if (!aiming) {
                     dt.fieldOrientedDrive(gamepad1);
                     if (gamepad1.options && !LimelightTuning.FIELD_CONFIGURED && !dt.restoredFromAuto) {
                         dt.resetHeading();
@@ -116,6 +117,15 @@ public class ManualDrive extends LinearOpMode {
 
                 shooter.printVelocity();
                 Pose2D pose = dt.getPosition();
+                telemetry.addData("Pinpoint", dt.pinpoint.getDeviceStatus());
+                telemetry.addData("Pose (m, deg)", "%.2f, %.2f, %.1f",
+                        pose.getX(DistanceUnit.METER), pose.getY(DistanceUnit.METER),
+                        pose.getHeading(AngleUnit.DEGREES));
+                telemetry.addData("Limelight", limelight != null && limelight.isConnected() ? "OK" : "OFF");
+                telemetry.addData("Alliance", LimelightTuning.ALLIANCE);
+                telemetry.addData("Seen / Target", "%s / %s", hiveCamera.getDetectedHive(), targetHive);
+                telemetry.addData("Aiming (x/cross)", "%s (%s/%s)", aiming, gamepad1.x, gamepad1.cross);
+                telemetry.update();
             }
         } finally {
             dt.driveRobotCentric(0.0, 0.0, 0.0);
