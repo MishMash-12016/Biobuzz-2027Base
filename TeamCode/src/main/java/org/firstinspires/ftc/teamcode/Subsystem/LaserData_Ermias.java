@@ -2,9 +2,8 @@ package org.firstinspires.ftc.teamcode.Subsystem;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.AnalogInput;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
-public class LaserData {
+public class LaserData_Ermias {
     private static final double MAX_VOLTS = 3.3;
     private static final double MAX_DISTANCE_MM = 1000.0;
 
