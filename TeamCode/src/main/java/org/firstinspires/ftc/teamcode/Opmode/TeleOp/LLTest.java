@@ -3,23 +3,27 @@ package org.firstinspires.ftc.teamcode.Opmode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.vision.AprilTag;
+import org.firstinspires.ftc.teamcode.vision.HiveAim;
 
-@TeleOp
+@TeleOp(name = "LLTest", group = "Test")
 public class LLTest extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
-        AprilTag LL = new AprilTag();
+        HiveAim LL = new HiveAim();
         LL.init(hardwareMap);
 
-        waitForStart();
+        try {
+            waitForStart();
 
-        while(opModeIsActive()){
-            telemetry.addData("isBlueAudience", LL.isBlueAudience());
-            telemetry.addData("isRedAudience", LL.isRedAudience());
-            telemetry.addData("isBlueStage", LL.isBlueStage());
-            telemetry.addData("isRedStage", LL.isRedStage());
-            telemetry.update();
+            while(opModeIsActive()){
+                telemetry.addData("isBlueAudience", LL.isTipBlueAudience());
+                telemetry.addData("isRedAudience", LL.isTipRedAudience());
+                telemetry.addData("isBlueStage", LL.isTipBlueScoring());
+                telemetry.addData("isRedStage", LL.isTipRedScoring());
+                telemetry.update();
+            }
+        } finally {
+            LL.stop();
         }
     }
 }

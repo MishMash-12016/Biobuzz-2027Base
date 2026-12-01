@@ -10,6 +10,7 @@ public class ConditionalAction implements Action {
     private final BooleanSupplier condition;
     private final Action trueAction;
     private final Action falseAction;
+    private Action selectedAction;
 
     public ConditionalAction(
             BooleanSupplier condition,
@@ -23,11 +24,9 @@ public class ConditionalAction implements Action {
 
     @Override
     public boolean run(TelemetryPacket packet) {
-
-        if (condition.getAsBoolean()) {
-            return trueAction.run(packet);
-        } else {
-            return falseAction.run(packet);
+        if (selectedAction == null) {
+            selectedAction = condition.getAsBoolean() ? trueAction : falseAction;
         }
+        return selectedAction.run(packet);
     }
 }

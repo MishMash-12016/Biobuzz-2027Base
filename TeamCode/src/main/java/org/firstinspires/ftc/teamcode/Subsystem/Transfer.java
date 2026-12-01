@@ -6,10 +6,9 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.seattlesolvers.solverslib.command.SubsystemBase;
 
-public class Transfer extends SubsystemBase {
-    private static DcMotor transfer;
+public class Transfer   {
+    private  DcMotor transfer;
 
     public Transfer() {}
 

@@ -12,67 +12,72 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 public class Intake extends SubsystemBase {
     private static DcMotor intake;
 
-    public Intake() {}
-
-    public Intake(HardwareMap hardwareMap) {
-        init(hardwareMap);
-    }
-
-    public void init(HardwareMap hardwareMap) {
+    public void init(HardwareMap hardwareMap ){
         intake = hardwareMap.get(DcMotor.class, "intake");
         intake.setDirection(DcMotorSimple.Direction.FORWARD);
     }
 
-    public static void collect() {
+
+    public static void collect(){
         intake.setPower(1);
     }
 
-    public static void eject() {
+    public static class Collect implements Action{
+
+        @Override
+    public boolean run(@NonNull TelemetryPacket packet) {
+        intake.setPower(1);
+        return false;
+    }
+
+        public static Action collect() {
+          return new Collect();
+        }
+    }
+
+    public static void eject(){
         intake.setPower(-1);
     }
 
-    public static void stop() {
+    public static class Eject implements Action{
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            intake.setPower(-1);
+            return false;
+        }
+
+        public static Action eject() {
+            return new Eject();
+        }
+    }
+
+    public static void stop(){
         intake.setPower(0);
     }
 
-    // ==================== Actions (Road Runner) ====================
+    public static class Stop implements Action{
 
-    public class CollectAction implements Action {
         @Override
-        public boolean run(@NonNull TelemetryPacket packet) {
-            collect();
-            packet.put("intakePower", 1.0);
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            intake.setPower(0);
             return false;
         }
-    }
 
-    public class EjectAction implements Action {
-        @Override
-        public boolean run(@NonNull TelemetryPacket packet) {
-            eject();
-            packet.put("intakePower", -1.0);
-            return false;
-        }
-    }
-
-    public class StopAction implements Action {
-        @Override
-        public boolean run(@NonNull TelemetryPacket packet) {
-            stop();
-            packet.put("intakePower", 0.0);
-            return false;
+        public static Action stop() {
+            return new Stop();
         }
     }
 
     public Action collectAction() {
-        return new CollectAction();
+        return new Collect();
     }
 
     public Action ejectAction() {
-        return new EjectAction();
+        return new Eject();
     }
 
     public Action stopAction() {
-        return new StopAction();
+        return new Stop();
     }
 }

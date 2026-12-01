@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.Subsystem.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystem.Stopper;
 import org.firstinspires.ftc.teamcode.Subsystem.Transfer;
 
-@TeleOp
+@TeleOp(name = "ManualSystems", group = "Test")
 @Config
 public class ManualSystems extends LinearOpMode {
 
