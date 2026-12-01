@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 
 @Config
@@ -23,8 +24,8 @@ public class Shooter {
     private VoltageSensor voltageSensor;
 
     private PIDFController pidController;
-
     private FtcDashboard Dashboard;
+    private boolean continuousActive = true;
 
     // Tunable via FTC Dashboard (must be public static double primitive)
     public static double IdealVoltage = 11.5;
@@ -46,12 +47,15 @@ public class Shooter {
         ShooterL = hardwareMap.get(DcMotorEx.class, "ShooterL");
         ShooterR = hardwareMap.get(DcMotorEx.class, "ShooterR");
 
-        // ShooterL is PIDF-controlled with encoder
         ShooterL.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         ShooterL.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        ShooterR.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
         ShooterL.setDirection(DcMotorSimple.Direction.FORWARD);
         ShooterR.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        ShooterL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        ShooterR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         pidController = new PIDFController(KP, KI, KD, KF);
 
@@ -70,24 +74,21 @@ public class Shooter {
         return lut.get(distance);
     }
 
-    /** Applies the current KP/KI/KD/KF/KS values to ShooterL */
     public void applyPIDF(double vel) {
         targetVel = vel;
+        if (vel <= 0) {
+            stop();
+            return;
+        }
         pidController.setP(KP);
         pidController.setI(KI);
         pidController.setD(KD);
         pidController.setF(KF);
-        // חישוב פלט ה-PIDF (שכבר כולל בתוכו את ה-F והמהירות)
         double pidfPower = pidController.calculate(ShooterL.getVelocity(), vel);
-
-        // הכפלת ההספק בתיקון המתח של הבטריה
-        double power = (KS + pidfPower) * IdealVoltage / voltageSensor.getVoltage();
-        // שליחת ההספק לשני המנועים (מנוע ימין מעתיק את שמאל)
+        double voltage = Math.max(voltageSensor.getVoltage(), 8.0);
+        double power = Range.clip((KS + pidfPower) * IdealVoltage / voltage, 0.0, 1.0);
         ShooterL.setPower(power);
         ShooterR.setPower(power);
-        FtcDashboard.getInstance().getTelemetry().addData("volteg", voltageSensor.getVoltage());
-        FtcDashboard.getInstance().getTelemetry().addData("power", power);
-        FtcDashboard.getInstance().getTelemetry().update();
     }
 
     /** Spins Shooter to the given target velocity using PIDF. */
@@ -97,6 +98,9 @@ public class Shooter {
 
     public void setVoltage(double power) {
         ShooterL.setPower(power);
+        if (ShooterR != null) {
+            ShooterR.setPower(power);
+        }
     }
 
     /** Stops both shooter motors. */
@@ -112,9 +116,7 @@ public class Shooter {
         TelemetryPacket velocityPacket = new TelemetryPacket();
         velocityPacket.put("ShooterL velocity (ticks/s)", ShooterL.getVelocity());
         velocityPacket.put("Target velocity (ticks/s)", targetVel);
-        velocityPacket.put("PIDF", ShooterL.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER));
         Dashboard.sendTelemetryPacket(velocityPacket);
-        Dashboard.updateConfig();
     }
 
     // ==================== Actions (Road Runner) ====================
@@ -154,6 +156,7 @@ public class Shooter {
     public class StopAction implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
+            continuousActive = false;
             targetVel = 0;
             stop();
             packet.put("shooterVelocity", ShooterL != null ? ShooterL.getVelocity() : 0.0);
@@ -165,6 +168,10 @@ public class Shooter {
     public class ContinuousAction implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
+            if (!continuousActive) {
+                stop();
+                return false;
+            }
             if (targetVel > 0) {
                 applyPIDF(targetVel);
             } else {
@@ -179,6 +186,7 @@ public class Shooter {
     }
 
     public Action continuousAction() {
+        continuousActive = true;
         return new ContinuousAction();
     }
 

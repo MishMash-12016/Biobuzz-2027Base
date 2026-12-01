@@ -13,6 +13,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.Librarys.MecanumDrive;
 import org.firstinspires.ftc.teamcode.RobotSystem;
+import org.firstinspires.ftc.teamcode.Subsystem.DriveTrain;
+import org.firstinspires.ftc.teamcode.vision.LimelightTuning;
 
 @Config
 @Autonomous(group = "AutonomousRed")
@@ -25,6 +27,7 @@ public class AutoRedShootGardenPark extends LinearOpMode {
   @Override
   public void runOpMode() throws InterruptedException {
 
+    LimelightTuning.ALLIANCE = LimelightTuning.Alliance.RED;
     // Init for the Drivetrain and establishing an Initial Position
     Pose2d initialPose = new Pose2d(62, -13, Math.toRadians(0));
     MecanumDrive drive = new MecanumDrive(hardwareMap, initialPose);
@@ -64,48 +67,53 @@ public class AutoRedShootGardenPark extends LinearOpMode {
 
     if (isStopRequested()) return;
 
-    Actions.runBlocking(
-        new ParallelAction(
-            // Continuous PIDF shooter action running in parallel with all other actions
-            robotSystem.shooter.continuousAction(),
+    try {
+      Actions.runBlocking(
+          new ParallelAction(
+              // Continuous PIDF shooter action running in parallel with all other actions
+              robotSystem.shooter.continuousAction(),
 
-            // Main autonomous sequence
-            new SequentialAction(
-                // 1. stopper up
-                robotSystem.stopper.upAction(),
+              // Main autonomous sequence
+              new SequentialAction(
+                  // 1. stopper up
+                  robotSystem.stopper.upAction(),
 
-                // 2. shooter spin (switches targetVel to SHOOTER_VELOCITY)
-                robotSystem.shooter.spinAction(SHOOTER_VELOCITY),
+                  // 2. shooter spin (switches targetVel to SHOOTER_VELOCITY)
+                  robotSystem.shooter.spinAction(SHOOTER_VELOCITY),
 
-                // 3. wait (time for shooter to accelerate to speed)
-                // TODO: wait until shooter get to vel
-                new SleepAction(WAIT_SHOOTER_SPIN),
+                  // 3. wait (time for shooter to accelerate to speed)
+                  // TODO: wait until shooter get to vel
+                  new SleepAction(WAIT_SHOOTER_SPIN),
 
-                // 4. stopper down
-                robotSystem.stopper.downAction(),
+                  // 4. stopper down
+                  robotSystem.stopper.downAction(),
 
-                // 5. intake, transfer run
-                new ParallelAction(
-                    robotSystem.intake.collectAction(),
-                    robotSystem.transfer.transferRunningAction()),
-                new SleepAction(INTAKE_TRANSFER_TIME),
-                new ParallelAction(
-                    robotSystem.transfer.stopAction(), robotSystem.stopper.upAction()),
-                ActionIntakeFromGarden,
-                new SleepAction(1),
-                ActionScoreIntakeFromGurden,
-                robotSystem.stopper.downAction(),
+                  // 5. intake, transfer run
+                  new ParallelAction(
+                      robotSystem.intake.collectAction(),
+                      robotSystem.transfer.transferRunningAction()),
+                  new SleepAction(INTAKE_TRANSFER_TIME),
+                  new ParallelAction(
+                      robotSystem.transfer.stopAction(), robotSystem.stopper.upAction()),
+                  ActionIntakeFromGarden,
+                  new SleepAction(1),
+                  ActionScoreIntakeFromGurden,
+                  robotSystem.stopper.downAction(),
 
-                // 5. intake, transfer run
-                new ParallelAction(
-                    robotSystem.intake.collectAction(),
-                    robotSystem.transfer.transferRunningAction()),
-                new SleepAction(INTAKE_TRANSFER_TIME),
-                new ParallelAction(
-                    robotSystem.transfer.stopAction(), robotSystem.stopper.upAction()),
-                ActionPark)));
-
-    robotSystem.shooter.stop();
+                  // 5. intake, transfer run
+                  new ParallelAction(
+                      robotSystem.intake.collectAction(),
+                      robotSystem.transfer.transferRunningAction()),
+                  new SleepAction(INTAKE_TRANSFER_TIME),
+                  new ParallelAction(
+                      robotSystem.transfer.stopAction(), robotSystem.stopper.upAction()),
+                  ActionPark,
+                  robotSystem.intake.stopAction(),
+                  robotSystem.shooter.stopAction())));
+    } finally {
+      drive.updatePoseEstimate();
+      DriveTrain.savePoseFromAuto(drive.localizer.getPose());
+    }
   }
 
   public static boolean isHiveUp() {
