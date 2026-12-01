@@ -19,16 +19,25 @@ public class MeepMeep {
         new DefaultBotBuilder(meepMeep)
             // Set bot constraints: maxVel, maxAccel, maxAngVel, maxAngAccel, track width
             .setConstraints(50, 50, 50, 50, 17.5)
-            .followTrajectorySequence(drive ->
-                drive
-                    .trajectorySequenceBuilder(new Pose2d(62, -13, Math.toRadians(0)))
-                        .setTangent(Math.toRadians(180))
-                        .splineToLinearHeading(new Pose2d(61, -60.5, Math.toRadians(0)), Math.toRadians(0))
+            .followTrajectorySequence(drive -> {
+                return drive
+                    .trajectorySequenceBuilder(new Pose2d(-66, 16, Math.toRadians(0)))
+            .setTangent(Math.toRadians(10))
+            .splineToLinearHeading(new Pose2d(-66, 66, Math.toRadians(0)), Math.toRadians(180))
+                        .setTangent(Math.toRadians(0))
+                        .splineToLinearHeading(new Pose2d(-66, 16, Math.toRadians(0)), Math.toRadians(230))
+                        .setTangent(Math.toRadians(60))
+                        .splineToLinearHeading(new Pose2d(30, 62, 0), Math.toRadians(0))
+            .build();
 
-                        .setTangent(Math.toRadians(180))
-                        .splineToSplineHeading(new Pose2d(0, -52, Math.toRadians(180)), Math.toRadians(180))
-                        .setTangent(Math.toRadians(180))
-                         .splineTo(new Vector2d(-54, -17), Math.toRadians(180))
+            });
+    //   .setTangent(Math.toRadians(180))
+                      //  .splineToLinearHeading(new Pose2d(61, -60.5, Math.toRadians(0)), Math.toRadians(0))
+//
+                        //.setTangent(Math.toRadians(180))
+                      //  .splineToSplineHeading(new Pose2d(0, -52, Math.toRadians(180)), Math.toRadians(180))
+                       // .setTangent(Math.toRadians(180))
+                       //  .splineTo(new Vector2d(-54, -17), Math.toRadians(180))
 
 
 
@@ -46,11 +55,8 @@ public class MeepMeep {
                   //      new Vector2d(-56, -10), Math.toRadians(180))
 //                        .setTangent(Math.toRadians(345))
 //                        .splineToLinearHeading(
-//                                new Pose2d(-43, -57, Math.toRadians(180)), Math.toRadians(275))
-
-
-                    .build());
-
+//                                new Pose2d(-43, -57, Math.toRadians(180)), Math.toRadians(275)).build();
+    {
     Image img;
     img =
         ImageIO.read(
@@ -71,4 +77,5 @@ public class MeepMeep {
         .addEntity(myBot)
         .start();
   }
+}
 }
