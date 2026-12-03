@@ -13,7 +13,6 @@ import com.qualcomm.robotcore.hardware.Servo;
 public class Stopper  {
     private static Servo servo;
     private FtcDashboard Dashboard;
-
     public static double down = 0.6;
     public static double up = 0.9;
 
@@ -25,6 +24,9 @@ public class Stopper  {
 
     public void up (){
         servo.setPosition(up);
+    }
+
+    public void printServoPosition() {
     }
 
     public static class Up implements Action{
