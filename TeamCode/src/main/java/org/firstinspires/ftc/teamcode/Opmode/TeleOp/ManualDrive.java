@@ -87,13 +87,13 @@ public class ManualDrive extends LinearOpMode {
 
                 // Intake + Transfer
                 if (gamepad1.right_bumper) {
-                    Intake.collect();
+                    intake.collect();
                     transfer.TransferRunning();
                 } else if (gamepad1.left_bumper) {
-                    Intake.eject();
+                    intake.eject();
                     transfer.eject();
                 } else {
-                    Intake.stop();
+                    intake.stop();
                     transfer.stop();
                 }
 
@@ -120,7 +120,7 @@ public class ManualDrive extends LinearOpMode {
         } finally {
             dt.driveRobotCentric(0.0, 0.0, 0.0);
             shooter.stop();
-            Intake.stop();
+            intake.stop();
             transfer.stop();
             odometry.close();
             hiveCamera.stop();

@@ -48,13 +48,13 @@ public class ManualSystems extends LinearOpMode {
 
             // Intake + Transfer
             if (gamepad1.right_bumper) {
-                Intake.collect();
+                intake.collect();
                 transfer.TransferRunning();
             } else if (gamepad1.left_bumper){
-                Intake.eject();
+                intake.eject();
                 transfer.eject();
             } else {
-                Intake.stop();
+                intake.stop();
                 transfer.stop();
             }
 
