@@ -21,6 +21,7 @@ public class Shooter {
     private DcMotorEx ShooterR;
     //1165
     public double targetVel;
+    public static double OP_MODE_TARGET_VEL = 1146;
     private VoltageSensor voltageSensor;
 
     private PIDFController pidController;

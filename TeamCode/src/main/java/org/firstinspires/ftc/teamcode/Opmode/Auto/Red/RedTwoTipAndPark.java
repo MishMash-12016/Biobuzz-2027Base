@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.RobotSystem;
 @Autonomous(group = "AutonomousRed")
 public class RedTwoTipAndPark extends LinearOpMode {
 
-    public static double SHOOTER_VELOCITY = 1150;
+    public static double SHOOTER_VELOCITY = 1140;
     public static double WAIT_SHOOTER_SPIN = 1.5;
     public static double INTAKE_TRANSFER_TIME = 2.0;
 
@@ -29,7 +29,7 @@ public class RedTwoTipAndPark extends LinearOpMode {
 
         // Init for the Drivetrain and establishing an Initial Position
         Pose2d startPose = new Pose2d(62, -13, Math.toRadians(0));
-        Pose2d shootPose = new Pose2d(57, -13, Math.toRadians(0));
+        Pose2d shootPose = new Pose2d(59, -13, Math.toRadians(0));
         MecanumDrive drive = new MecanumDrive(hardwareMap, startPose);
 
         RobotSystem robotSystem = new RobotSystem();
@@ -39,9 +39,9 @@ public class RedTwoTipAndPark extends LinearOpMode {
 
         TrajectoryActionBuilder fromStartToScore =
                 drive
-                        .actionBuilder(startPose)
+                        .actionBuilder(new Pose2d(62, -13, Math.toRadians(0)))
                         .setTangent(Math.toRadians(180))
-                        .splineToLinearHeading(shootPose,Math.toRadians(180));
+                        .splineToLinearHeading( new Pose2d(59, -13, Math.toRadians(0)),Math.toRadians(180));
 
         TrajectoryActionBuilder fromScoreToGarden =
                 fromStartToScore.endTrajectory()
@@ -138,6 +138,8 @@ public class RedTwoTipAndPark extends LinearOpMode {
                 // Continuous PIDF shooter action running in parallel with all other actions
                 robotSystem.shooter.continuousAction(),
 
+
+
                 // Main autonomous sequence
                 new SequentialAction(
                     // 1. stopper up
@@ -146,7 +148,7 @@ public class RedTwoTipAndPark extends LinearOpMode {
                     // 2. shooter spin (switches targetVel to SHOOTER_VELOCITY)
                     robotSystem.shooter.spinAction(SHOOTER_VELOCITY),
 
-                    ActionFromStartToScore,
+                        ActionFromStartToScore,
 
                     // 3. wait (time for shooter to accelerate to speed)
                     // TODO: wait until shooter get to vel
@@ -169,9 +171,9 @@ public class RedTwoTipAndPark extends LinearOpMode {
 
                     ActionFromGardenToHiveCheck,
 
-                    new SleepAction(1),
+                    new SleepAction(1)
 
-                    new ConditionalAction(
+                    /*new ConditionalAction(
                         () -> robotSystem.hiveAim.isTipRedAudience(),
                         new SequentialAction(
 
@@ -209,9 +211,9 @@ public class RedTwoTipAndPark extends LinearOpMode {
                             robotSystem.stopper.downAction(),
                             ActionFromSecondShootPoseToPark
 
-                        )
+                        )*/
                     )
-            )
+            //)
         );
 
         robotSystem.shooter.stop();

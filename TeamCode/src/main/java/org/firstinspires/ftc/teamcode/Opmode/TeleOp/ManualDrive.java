@@ -100,7 +100,7 @@ public class ManualDrive extends LinearOpMode {
 
                 // Shooter
                 if (gamepad1.right_trigger_pressed) {
-                    shooter.targetVel = 1165;
+                    shooter.targetVel = Shooter.OP_MODE_TARGET_VEL;
                 }
                 if (gamepad1.left_trigger_pressed) {
                     shooter.targetVel = 0;
