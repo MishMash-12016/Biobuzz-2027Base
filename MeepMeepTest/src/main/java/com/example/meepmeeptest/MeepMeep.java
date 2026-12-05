@@ -21,13 +21,29 @@ public class MeepMeep {
             .setConstraints(50, 50, 50, 50, 17.5)
             .followTrajectorySequence(drive -> {
                 return drive
-                    .trajectorySequenceBuilder(new Pose2d(-66, 16, Math.toRadians(0)))
-            .setTangent(Math.toRadians(10))
-            .splineToLinearHeading(new Pose2d(-66, 66, Math.toRadians(0)), Math.toRadians(180))
-                        .setTangent(Math.toRadians(0))
-                        .splineToLinearHeading(new Pose2d(-66, 16, Math.toRadians(0)), Math.toRadians(230))
-                        .setTangent(Math.toRadians(60))
-                        .splineToLinearHeading(new Pose2d(30, 62, 0), Math.toRadians(0))
+                    .trajectorySequenceBuilder(new Pose2d(62, -13, Math.toRadians(0)))
+
+                              .setTangent(Math.toRadians(180))
+                              .splineToLinearHeading(new Pose2d(57,-13,Math.toRadians((0))),Math.toRadians(180))
+
+                              .setTangent(Math.toRadians(250))
+                              .splineToLinearHeading(new Pose2d(61, -60.5, Math.toRadians(0)), Math.toRadians(0))
+
+                              .setTangent(Math.toRadians(180))
+                              .splineToLinearHeading(new Pose2d(46,-33,Math.toRadians(0)),Math.toRadians(180))
+
+                        .setTangent(Math.toRadians(75))
+                        .splineToLinearHeading(new Pose2d(57,-13,Math.toRadians(0)), Math.toRadians(50))
+
+                        .setTangent(Math.toRadians(180))
+                        .splineToSplineHeading(new Pose2d(23,-12.5,Math.toRadians(180)), Math.toRadians(180))
+
+
+                        .splineToSplineHeading(new Pose2d(-47,-12.5,Math.toRadians(180)), Math.toRadians(180))
+
+
+                        .setTangent(Math.toRadians(180))
+                        .splineToLinearHeading(new Pose2d(-65.6,-21.6,Math.toRadians(180)), Math.toRadians(180))
             .build();
 
             });

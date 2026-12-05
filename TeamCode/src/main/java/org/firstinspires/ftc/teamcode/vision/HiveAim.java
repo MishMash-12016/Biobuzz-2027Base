@@ -9,8 +9,6 @@ public class HiveAim {
     private Limelight3A limelight;
     private int pipeline;
 
-    public HiveAim() {}
-
     public HiveAim(Limelight3A limelight) {
         this.limelight = limelight;
     }

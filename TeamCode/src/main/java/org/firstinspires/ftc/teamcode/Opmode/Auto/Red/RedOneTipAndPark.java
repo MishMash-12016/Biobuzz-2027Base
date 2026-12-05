@@ -31,7 +31,7 @@ public class RedOneTipAndPark extends LinearOpMode {
     MecanumDrive drive = new MecanumDrive(hardwareMap, startPose);
 
     RobotSystem robotSystem = new RobotSystem();
-    robotSystem.init(hardwareMap);
+    robotSystem.initAuto(hardwareMap);
 
     // region TRAJECTORY
 

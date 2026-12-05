@@ -20,165 +20,186 @@ import org.firstinspires.ftc.teamcode.RobotSystem;
 @Autonomous(group = "AutonomousRed")
 public class RedTwoTipAndPark extends LinearOpMode {
 
-  public static double SHOOTER_VELOCITY = 1150;
-  public static double WAIT_SHOOTER_SPIN = 1.5;
-  public static double INTAKE_TRANSFER_TIME = 2.0;
+    public static double SHOOTER_VELOCITY = 1150;
+    public static double WAIT_SHOOTER_SPIN = 1.5;
+    public static double INTAKE_TRANSFER_TIME = 2.0;
 
-  @Override
-  public void runOpMode() throws InterruptedException {
+    @Override
+    public void runOpMode() throws InterruptedException {
 
-    // Init for the Drivetrain and establishing an Initial Position
-    Pose2d startPose = new Pose2d(62, -13, Math.toRadians(0));
-    Pose2d shootPose = new Pose2d(61, -13, Math.toRadians(0));
-    MecanumDrive drive = new MecanumDrive(hardwareMap, startPose);
+        // Init for the Drivetrain and establishing an Initial Position
+        Pose2d startPose = new Pose2d(62, -13, Math.toRadians(0));
+        Pose2d shootPose = new Pose2d(57, -13, Math.toRadians(0));
+        MecanumDrive drive = new MecanumDrive(hardwareMap, startPose);
 
-    RobotSystem robotSystem = new RobotSystem();
-    robotSystem.init(hardwareMap);
+        RobotSystem robotSystem = new RobotSystem();
+        robotSystem.initAuto(hardwareMap);
 
-    // region TRAJECTORY
+        // region TRAJECTORY
 
-    TrajectoryActionBuilder fromStartToScore =
-            drive
-                    .actionBuilder(startPose)
-                    .setTangent(Math.toRadians(180))
-                    .splineToLinearHeading(shootPose,Math.toRadians(180));
+        TrajectoryActionBuilder fromStartToScore =
+                drive
+                        .actionBuilder(startPose)
+                        .setTangent(Math.toRadians(180))
+                        .splineToLinearHeading(shootPose,Math.toRadians(180));
 
-    TrajectoryActionBuilder fromScoreToGarden =
-            fromStartToScore.endTrajectory()
-                    .fresh()
-                    .setTangent(Math.toRadians(250))
-                    .splineToLinearHeading(new Pose2d(61, -60.5, Math.toRadians(0)), Math.toRadians(0));
+        TrajectoryActionBuilder fromScoreToGarden =
+                fromStartToScore.endTrajectory()
+                        .fresh()
+                        .setTangent(Math.toRadians(250))
+                        .splineToLinearHeading(new Pose2d(61, -60.5, Math.toRadians(0)), Math.toRadians(0));
 
-    TrajectoryActionBuilder fromGardenToCheckHive=
-            fromScoreToGarden.endTrajectory()
-                    .fresh()
-                    .setTangent(Math.toRadians(180))
-                    .splineToLinearHeading(new Pose2d(46,-33,Math.toRadians(0)),Math.toRadians(180));
+        TrajectoryActionBuilder fromGardenToCheckHive=
+                fromScoreToGarden.endTrajectory()
+                        .fresh()
+                        .setTangent(Math.toRadians(180))
+                        .splineToLinearHeading(new Pose2d(46,-33,Math.toRadians(0)),Math.toRadians(180));
 
-    TrajectoryActionBuilder fromCheckHiveToTurn=
-            fromGardenToCheckHive.endTrajectory()
-                    .fresh()
-                 .setTangent(Math.toRadians(180))
+        TrajectoryActionBuilder fromCheckHiveToTurn=
+                fromGardenToCheckHive.endTrajectory()
+                        .fresh()
+                     .setTangent(Math.toRadians(180))
 
-            .splineToLinearHeading(new Pose2d(-24, -38, Math.toRadians(0)),Math.toRadians(180));
+                .splineToSplineHeading(new Pose2d(-24, -38, Math.toRadians(0)),Math.toRadians(180));
 
-    TrajectoryActionBuilder fromTurnPointToSecondShootPose=
-            fromCheckHiveToTurn.endTrajectory()
-                    .fresh()
-                    .setTangent(Math.toRadians(180))
-            .splineToLinearHeading(new Pose2d(-50, -14, Math.toRadians(180)),Math.toRadians(180));
+        TrajectoryActionBuilder fromTurnPointToSecondShootPose=
+                fromCheckHiveToTurn.endTrajectory()
+                        .fresh()
+                .splineToSplineHeading(new Pose2d(-50, -14, Math.toRadians(180)),Math.toRadians(180));
 
-    TrajectoryActionBuilder fromSecondShootToFlower =
-            fromTurnPointToSecondShootPose.endTrajectory()
-                    .fresh()
-                    .setTangent(Math.toRadians(180))
+        TrajectoryActionBuilder fromSecondShootToFlower =
+                fromTurnPointToSecondShootPose.endTrajectory()
+                        .fresh()
+                        .setTangent(Math.toRadians(180))
 
-                    .splineToLinearHeading(new Pose2d(-68, -24, Math.toRadians(180)),Math.toRadians(180));
+                        .splineToLinearHeading(new Pose2d(-68, -24, Math.toRadians(180)),Math.toRadians(180));
 
-    TrajectoryActionBuilder fromFlowerToSecondShootPose=
-            fromSecondShootToFlower.endTrajectory()
-                    .fresh()
-                    .setTangent(Math.toRadians(0))
+        TrajectoryActionBuilder fromFlowerToSecondShootPose=
+                fromSecondShootToFlower.endTrajectory()
+                        .fresh()
+                        .setTangent(Math.toRadians(0))
 
-                    .splineToLinearHeading(new Pose2d(-50, -14, Math.toRadians(180)),Math.toRadians(0));
+                        .splineToLinearHeading(new Pose2d(-50, -14, Math.toRadians(180)),Math.toRadians(0));
 
-    TrajectoryActionBuilder fromSecondShootPoseToPark=
-            fromFlowerToSecondShootPose.endTrajectory()
-                    .fresh()
-                    .setTangent(Math.toRadians(270))
+        TrajectoryActionBuilder fromSecondShootPoseToPark=
+                fromFlowerToSecondShootPose.endTrajectory()
+                        .fresh()
+                        .setTangent(Math.toRadians(270))
 
-                    .splineToLinearHeading(new Pose2d(-44, -60, Math.toRadians(180)),Math.toRadians(270));
+                        .splineToLinearHeading(new Pose2d(-44, -60, Math.toRadians(180)),Math.toRadians(270));
 
 
-    TrajectoryActionBuilder fromCheckHiveToShooot=
-            fromGardenToCheckHive.endTrajectory()
-                    .fresh()
-                    .setTangent(Math.toRadians(75))
-                    .splineToLinearHeading(shootPose, Math.toRadians(50))
-                    .waitSeconds(0.3);
+        TrajectoryActionBuilder fromCheckHiveToShooot=
+                fromGardenToCheckHive.endTrajectory()
+                        .fresh()
+                        .setTangent(Math.toRadians(75))
+                        .splineToLinearHeading(shootPose, Math.toRadians(50))
+                        .waitSeconds(0.3);
 
-    TrajectoryActionBuilder fromShootToPark =
-    fromCheckHiveToShooot.endTrajectory()
-                    .fresh()
-                    .setTangent(Math.toRadians(240))
-                    .splineToLinearHeading(new Pose2d(-24, -56, 0), Math.toRadians(180));
+        TrajectoryActionBuilder fromShootHiveUpToSecondPosition=
+                fromCheckHiveToShooot.endTrajectory()
+                        .fresh()
+                        .setTangent(Math.toRadians(180))
+                        .splineToSplineHeading(new Pose2d(23,-12.5,Math.toRadians(180)), Math.toRadians(180))
 
-    // endregion
+                        .splineToSplineHeading(new Pose2d(-47,-12.5,Math.toRadians(180)), Math.toRadians(180));
 
-    telemetry.addData("Status", "Initialized. Ready to Start");
-    telemetry.update();
+        TrajectoryActionBuilder fromOtherSideIfHiveWasUpToFlower=
+                fromShootHiveUpToSecondPosition.endTrajectory()
+                        .fresh()
+                        .setTangent(Math.toRadians(180))
+                        .splineToLinearHeading(new Pose2d(-65.6,-21.6,Math.toRadians(180)), Math.toRadians(180));
 
-    Action ActionFromStartToScore = fromStartToScore.build();
-    Action ActionIntakeFromGarden = fromScoreToGarden.build();
-    Action ActionFromGardenToHiveCheck = fromGardenToCheckHive.build();
+        // endregion
 
-    Action ActionFromCheckHiveToTurnPoint = fromCheckHiveToTurn.build();
-    Action ActionFromTurnPoseToSecondShootPose = fromTurnPointToSecondShootPose.build();
-    Action ActionFromSecondShootPoseToFlower = fromSecondShootToFlower.build();
-    Action ActionFromFlowerToSecondPose=fromFlowerToSecondShootPose.build();
-    Action ActionFromSecondShootPoseToPark=fromSecondShootPoseToPark.build();
+        telemetry.addData("Status", "Initialized. Ready to Start");
+        telemetry.update();
 
-    Action ActionScoreIntakeFromGarden = fromCheckHiveToShooot.build();
-    Action ActionPark = fromShootToPark.build();
 
-    waitForStart();
+        Action ActionFromStartToScore = fromStartToScore.build();
+        Action ActionIntakeFromGarden = fromScoreToGarden.build();
+        Action ActionFromGardenToHiveCheck = fromGardenToCheckHive.build();
 
-    if (isStopRequested()) return;
+        Action ActionFromCheckHiveToTurnPoint = fromCheckHiveToTurn.build();
+        Action ActionFromTurnPoseToSecondShootPose = fromTurnPointToSecondShootPose.build();
+        Action ActionFromSecondShootPoseToFlower = fromSecondShootToFlower.build();
+        Action ActionFromFlowerToSecondPose=fromFlowerToSecondShootPose.build();
+        Action ActionFromSecondShootPoseToPark=fromSecondShootPoseToPark.build();
 
-    Actions.runBlocking(
-        new ParallelAction(
-            // Continuous PIDF shooter action running in parallel with all other actions
-            robotSystem.shooter.continuousAction(),
+        Action ActionScoreIntakeFromGarden = fromCheckHiveToShooot.build();
+        Action ActionFromShootHiveUpToSecondPosition= fromShootHiveUpToSecondPosition.build();
+        Action ActionFromOtherSideIfHiveWasUpToFlower=fromOtherSideIfHiveWasUpToFlower.build();
+        waitForStart();
 
-            // Main autonomous sequence
-            new SequentialAction(
-                // 1. stopper up
-                robotSystem.stopper.upAction(),
+        if (isStopRequested()) return;
 
-                // 2. shooter spin (switches targetVel to SHOOTER_VELOCITY)
-                robotSystem.shooter.spinAction(SHOOTER_VELOCITY),
-                ActionFromStartToScore,
+        Actions.runBlocking(
+            new ParallelAction(
+                // Continuous PIDF shooter action running in parallel with all other actions
+                robotSystem.shooter.continuousAction(),
 
-                // 3. wait (time for shooter to accelerate to speed)
-                // TODO: wait until shooter get to vel
-                new SleepAction(4),
+                // Main autonomous sequence
+                new SequentialAction(
+                    // 1. stopper up
+                    robotSystem.stopper.upAction(),
 
-                // 4. stopper down
-                robotSystem.stopper.downAction(),
+                    // 2. shooter spin (switches targetVel to SHOOTER_VELOCITY)
+                    robotSystem.shooter.spinAction(SHOOTER_VELOCITY),
 
-                // 5. intake, transfer run
-                new ParallelAction(
-                    robotSystem.intake.collectAction(),
-                    robotSystem.transfer.transferRunningAction()),
-                new SleepAction(INTAKE_TRANSFER_TIME),
-                new ParallelAction(
-                    robotSystem.transfer.stopAction(), robotSystem.stopper.upAction()),
-                ActionIntakeFromGarden,
-                ActionFromGardenToHiveCheck,
-                new SleepAction(1),
-                new ConditionalAction(
-                    () -> robotSystem.aprilTag.isTipRedAudience(),
-                    new SequentialAction(
-                        ActionScoreIntakeFromGarden,
-                        robotSystem.stopper.downAction(),
+                    ActionFromStartToScore,
 
-                        // 5. intake, transfer run
-                        new ParallelAction(
-                            robotSystem.intake.collectAction(),
-                            robotSystem.transfer.transferRunningAction()),
-                        new SleepAction(INTAKE_TRANSFER_TIME),
-                        new ParallelAction(
-                            robotSystem.transfer.stopAction(),
-                                robotSystem.stopper.upAction()),
-                        ActionPark),
-                    new SequentialAction(
+                    // 3. wait (time for shooter to accelerate to speed)
+                    // TODO: wait until shooter get to vel
+                    new SleepAction(4),
+
+                    // 4. stopper down
+                    robotSystem.stopper.downAction(),
+
+                    // 5. intake, transfer run
+                    new ParallelAction(
+                        robotSystem.intake.collectAction(),
+                        robotSystem.transfer.transferRunningAction()
+                    ),
+
+                    new SleepAction(INTAKE_TRANSFER_TIME),
+
+                    robotSystem.stopper.upAction()),
+
+                    ActionIntakeFromGarden,
+
+                    ActionFromGardenToHiveCheck,
+
+                    new SleepAction(1),
+
+                    new ConditionalAction(
+                        () -> robotSystem.hiveAim.isTipRedAudience(),
+                        new SequentialAction(
+
+                            ActionScoreIntakeFromGarden,
+                                robotSystem.stopper.downAction(),
+                                new SleepAction(0.5),
+                                robotSystem.stopper.upAction(),
+                                ActionFromShootHiveUpToSecondPosition,
+                            // 5. intake, transfer run
+                            new ParallelAction(
+                                robotSystem.intake.collectAction(),
+                                robotSystem.transfer.transferRunningAction()),
+                            ActionFromOtherSideIfHiveWasUpToFlower,
+                            new SleepAction(INTAKE_TRANSFER_TIME),
+                                robotSystem.transfer.stopAction(),
+                                        ActionFromFlowerToSecondPose,
+                            robotSystem.stopper.downAction(),
+                            new SleepAction(0.3),
+                            ActionFromSecondShootPoseToPark
+                        ),
+                        new SequentialAction(
                             ActionFromCheckHiveToTurnPoint,
                             ActionFromTurnPoseToSecondShootPose,
                             robotSystem.stopper.downAction(),
                             new ParallelAction(
                                     robotSystem.intake.collectAction(),
-                                    robotSystem.transfer.transferRunningAction()),
-
+                                    robotSystem.transfer.transferRunningAction()
+                            ),
                             ActionFromSecondShootPoseToFlower,
                             new SleepAction(INTAKE_TRANSFER_TIME),
                             new ParallelAction(
@@ -188,11 +209,13 @@ public class RedTwoTipAndPark extends LinearOpMode {
                             robotSystem.stopper.downAction(),
                             ActionFromSecondShootPoseToPark
 
+                        )
                     )
-                ))));
+            )
+        );
 
-    robotSystem.shooter.stop();
-  }
+        robotSystem.shooter.stop();
+    }
 
 }
 
