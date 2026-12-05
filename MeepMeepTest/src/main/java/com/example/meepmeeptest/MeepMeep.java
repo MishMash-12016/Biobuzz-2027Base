@@ -24,26 +24,13 @@ public class MeepMeep {
                     .trajectorySequenceBuilder(new Pose2d(62, -13, Math.toRadians(0)))
 
                               .setTangent(Math.toRadians(180))
-                              .splineToLinearHeading(new Pose2d(57,-13,Math.toRadians((0))),Math.toRadians(180))
+                              .splineToLinearHeading(new Pose2d(57,-13,Math.toRadians(0)),Math.toRadians(180))
 
                               .setTangent(Math.toRadians(250))
                               .splineToLinearHeading(new Pose2d(61, -60.5, Math.toRadians(0)), Math.toRadians(0))
-
-                              .setTangent(Math.toRadians(180))
-                              .splineToLinearHeading(new Pose2d(46,-33,Math.toRadians(0)),Math.toRadians(180))
-
-                        .setTangent(Math.toRadians(75))
-                        .splineToLinearHeading(new Pose2d(57,-13,Math.toRadians(0)), Math.toRadians(50))
-
                         .setTangent(Math.toRadians(180))
-                        .splineToSplineHeading(new Pose2d(23,-12.5,Math.toRadians(180)), Math.toRadians(180))
+                        .splineToLinearHeading(new Pose2d(43,-28,Math.toRadians(0)),Math.toRadians(180))
 
-
-                        .splineToSplineHeading(new Pose2d(-47,-12.5,Math.toRadians(180)), Math.toRadians(180))
-
-
-                        .setTangent(Math.toRadians(180))
-                        .splineToLinearHeading(new Pose2d(-65.6,-21.6,Math.toRadians(180)), Math.toRadians(180))
             .build();
 
             });
