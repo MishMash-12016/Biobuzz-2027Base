@@ -19,8 +19,7 @@ import org.firstinspires.ftc.teamcode.RobotSystem;
 @Autonomous(group = "AutonomousRed")
 public class RedTwoTipAndPark extends LinearOpMode {
 
-    public static double SHOOTER_VELOCITY = 1145;
-    public static double WAIT_SHOOTER_SPIN = 1.5;
+    public static double SHOOTER_VELOCITY = 1138;
     public static double INTAKE_TRANSFER_TIME = 2.0;
 
     @Override
@@ -28,7 +27,6 @@ public class RedTwoTipAndPark extends LinearOpMode {
 
         // Init for the Drivetrain and establishing an Initial Position
         Pose2d startPose = new Pose2d(62, -13, Math.toRadians(0));
-        Pose2d shootPose = new Pose2d(57, -13, Math.toRadians(0));
         MecanumDrive drive = new MecanumDrive(hardwareMap, startPose);
 
         RobotSystem robotSystem = new RobotSystem();
@@ -46,17 +44,17 @@ public class RedTwoTipAndPark extends LinearOpMode {
                 fromStartToScore.endTrajectory()
                         .fresh()
                         .setTangent(Math.toRadians(250))
-                        .splineToLinearHeading(new Pose2d(61, -60.5, Math.toRadians(0)), Math.toRadians(0));
+                        .splineToLinearHeading(new Pose2d(61, -62, Math.toRadians(0)), Math.toRadians(0));
         TrajectoryActionBuilder gardenexit =
                 fromScoreToGarden.endTrajectory()
                         .fresh()
                         .setTangent(Math.toRadians(180))
-                        .splineToLinearHeading(new Pose2d(58,-60.5,Math.toRadians(0)),Math.toRadians(180));
+                        .splineToLinearHeading(new Pose2d(58,-61,Math.toRadians(0)),Math.toRadians(180));
         TrajectoryActionBuilder gardenagain=
                 gardenexit.endTrajectory()
                         .fresh()
              .setTangent(Math.toRadians(0))
-                .splineToLinearHeading(new Pose2d(61,-60.5,Math.toRadians(0)),Math.toRadians(180));
+                .splineToLinearHeading(new Pose2d(61,-61,Math.toRadians(0)),Math.toRadians(180));
 
 
 
@@ -77,7 +75,8 @@ public class RedTwoTipAndPark extends LinearOpMode {
         TrajectoryActionBuilder fromTurnPointToSecondShootPose=
                 fromCheckHiveToTurn.endTrajectory()
                         .fresh()
-                .splineToSplineHeading(new Pose2d(-50, -10, Math.toRadians(180)),Math.toRadians(180));
+                .splineToSplineHeading(new Pose2d(-53
+                        , -10, Math.toRadians(180)),Math.toRadians(180));
 
         TrajectoryActionBuilder fromSecondShootToFlower =
                 fromTurnPointToSecondShootPose.endTrajectory()
@@ -124,10 +123,7 @@ public class RedTwoTipAndPark extends LinearOpMode {
 
         // endregion
 
-        telemetry.addData("Status", "Initialized. Ready to Start");
-        telemetry.update();
-
-
+        // region MAKIG FOLLOW TRAJECTORY ACTION
         Action ActionFromStartToScore = fromStartToScore.build();
         Action ActionIntakeFromGarden = fromScoreToGarden.build();
         Action ActionGardenExitToReenter=gardenexit.build();
@@ -143,6 +139,11 @@ public class RedTwoTipAndPark extends LinearOpMode {
         Action ActionScoreIntakeFromGarden = fromCheckHiveToShooot.build();
         Action ActionFromShootHiveUpToSecondPosition= fromShootHiveUpToSecondPosition.build();
         Action ActionFromOtherSideIfHiveWasUpToFlower=fromOtherSideIfHiveWasUpToFlower.build();
+        //endregion
+
+        telemetry.addData("Status", "Initialized. Ready to Start");
+        telemetry.update();
+
         waitForStart();
 
         if (isStopRequested()) return;
@@ -162,9 +163,8 @@ public class RedTwoTipAndPark extends LinearOpMode {
 
                     ActionFromStartToScore,
 
-                    // 3. wait (time for shooter to accelerate to speed)
-                    // TODO: wait until shooter get to vel
-                    new SleepAction(3.5),
+                    // 3. wait until shooter gets to target velocity
+                    robotSystem.shooter.waitForVelocityAction(SHOOTER_VELOCITY),
 
                     // 4. stopper down
                     robotSystem.stopper.downAction(),
@@ -178,14 +178,15 @@ public class RedTwoTipAndPark extends LinearOpMode {
                     new SleepAction(INTAKE_TRANSFER_TIME),
 
                     robotSystem.stopper.upAction(),
-                        robotSystem.intake.collectAction(),
-                   ActionIntakeFromGarden,
-                        ActionGardenExitToReenter,
+                    robotSystem.intake.collectAction(),
 
+                    ActionIntakeFromGarden,
 
-                        ActionGardenReenter,
+                    ActionGardenExitToReenter,
 
-                        ActionFromGardenToHiveCheck,
+                    ActionGardenReenter,
+
+                    ActionFromGardenToHiveCheck,
 
                     new SleepAction(1),
 
@@ -196,40 +197,53 @@ public class RedTwoTipAndPark extends LinearOpMode {
                             robotSystem.stopper.downAction(),
                             new SleepAction(0.5),
                             ActionFromShootHiveUpToSecondPosition,
+
                             // 5. intake, transfer run
                             new ParallelAction(
                                 robotSystem.intake.collectAction(),
                                 robotSystem.transfer.transferRunningAction()
                             ),
+
                             ActionFromOtherSideIfHiveWasUpToFlower,
+
                             new SleepAction(INTAKE_TRANSFER_TIME),
+
                             robotSystem.transfer.stopAction(),
+
                             ActionFromFlowerToSecondPose,
+
                             robotSystem.stopper.downAction(),
+
                             new SleepAction(0.3),
+
                             ActionFromSecondShootPoseToPark
                         ),
                         new SequentialAction(
+
                             ActionFromCheckHiveToTurnPoint,
+
                             ActionFromTurnPoseToSecondShootPose,
+
                             robotSystem.stopper.downAction(),
-                                new SleepAction(1),
+                            new SleepAction(1),
+
                             new ParallelAction(
                                 robotSystem.intake.collectAction(),
                                 robotSystem.transfer.transferRunningAction()
                             ),
-                      //      ActionFromSecondShootPoseToFlower,
-                      //      new SleepAction(INTAKE_TRANSFER_TIME),
-                       //     new ParallelAction(
-                        //       robotSystem.transfer.stopAction(),
-                        //        robotSystem.stopper.upAction()
-                          //  ActionFromFlowerToSecondPose,
-                         //   robotSystem.stopper.downAction(),
-                      //      ),
-                        new SleepAction(1.5),
-                                ActionFromSecondShootPoseToPark
-                        )
-                    )
+
+                              //      ActionFromSecondShootPoseToFlower,
+                              //      new SleepAction(INTAKE_TRANSFER_TIME),
+                               //     new ParallelAction(
+                                //       robotSystem.transfer.stopAction(),
+                                //        robotSystem.stopper.upAction()
+                                  //  ActionFromFlowerToSecondPose,
+                                 //   robotSystem.stopper.downAction(),
+                              //      ),
+                                new SleepAction(1.5),
+                                        ActionFromSecondShootPoseToPark
+                                )
+                            )
                 )
             )
         );

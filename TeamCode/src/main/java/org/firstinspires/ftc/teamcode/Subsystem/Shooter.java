@@ -21,7 +21,7 @@ public class Shooter {
     private DcMotorEx ShooterR;
     //1165
     public double targetVel;
-    public static double OP_MODE_TARGET_VEL = 1146;
+    public static double OP_MODE_TARGET_VEL = 1140;
     private VoltageSensor voltageSensor;
 
     private PIDFController pidController;
@@ -209,5 +209,55 @@ public class Shooter {
 
     public Action stopAction() {
         return new StopAction();
+    }
+
+    /**
+     * Non-blocking Road Runner Action that applies PIDF control and continues returning
+     * {@code true} until the shooter reaches the target velocity (or safety timeout elapsed).
+     */
+    public class WaitForVelocityAction implements Action {
+        private final double vel;
+        private final double tolerance;
+        private final double maxWaitSeconds;
+        private double startTime = -1;
+
+        public WaitForVelocityAction(double vel, double tolerance, double maxWaitSeconds) {
+            this.vel = vel;
+            this.tolerance = tolerance;
+            this.maxWaitSeconds = maxWaitSeconds;
+        }
+
+        public WaitForVelocityAction(double vel) {
+            this(vel, 50.0, 3.0);
+        }
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket packet) {
+            if (startTime < 0) {
+                startTime = System.currentTimeMillis() / 1000.0;
+            }
+            targetVel = vel;
+            applyPIDF(vel);
+
+            double currentVel = ShooterL != null ? ShooterL.getVelocity() : 0;
+            double elapsed = (System.currentTimeMillis() / 1000.0) - startTime;
+
+            packet.put("shooterVelocity", currentVel);
+            packet.put("targetVelocity", vel);
+
+            // Finish when target velocity reached (within tolerance) OR timeout reached
+            if (currentVel >= vel - tolerance || elapsed >= maxWaitSeconds) {
+                return false; // Action complete, proceed to next action
+            }
+            return true; // Still accelerating
+        }
+    }
+
+    public Action waitForVelocityAction(double vel) {
+        return new WaitForVelocityAction(vel);
+    }
+
+    public Action waitForVelocityAction(double vel, double tolerance, double maxWaitSeconds) {
+        return new WaitForVelocityAction(vel, tolerance, maxWaitSeconds);
     }
 }
