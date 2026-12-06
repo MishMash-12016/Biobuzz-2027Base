@@ -31,6 +31,13 @@ public class MeepMeep {
                         .setTangent(Math.toRadians(180))
                         .splineToLinearHeading(new Pose2d(43,-28,Math.toRadians(0)),Math.toRadians(180))
 
+                      .setTangent(Math.toRadians(180))
+                      .splineToLinearHeading(new Pose2d(23,-41,Math.toRadians(0)),Math.toRadians(180))
+
+                      .splineToSplineHeading(new Pose2d(-24, -42, Math.toRadians(0)),Math.toRadians(180))
+
+                              .splineToSplineHeading(new Pose2d(-50, -14, Math.toRadians(180)),Math.toRadians(180))
+
             .build();
 
             });
