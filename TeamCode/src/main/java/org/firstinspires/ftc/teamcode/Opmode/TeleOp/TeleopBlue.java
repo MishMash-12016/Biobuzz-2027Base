@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.Opmode.TeleOp;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -16,12 +15,10 @@ import org.firstinspires.ftc.teamcode.Subsystem.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystem.Stopper;
 import org.firstinspires.ftc.teamcode.Subsystem.Transfer;
 import org.firstinspires.ftc.teamcode.vision.HiveAim;
-import org.firstinspires.ftc.teamcode.vision.HiveAimMath;
-import org.firstinspires.ftc.teamcode.vision.LimelightOdometry;
 import org.firstinspires.ftc.teamcode.vision.LimelightTuning;
 
-@TeleOp(name = "ManualDrive", group = "A_Competition")
-public class ManualDrive extends LinearOpMode {
+@TeleOp(name = "TeleopBlue", group = "A_Competition")
+public class TeleopBlue extends LinearOpMode {
     @Override
     public void runOpMode() {
         for (LynxModule module : hardwareMap.getAll(LynxModule.class)) {
@@ -40,45 +37,19 @@ public class ManualDrive extends LinearOpMode {
         transfer.init(hardwareMap);
         stopper.init(hardwareMap);
 
-        Limelight3A limelight = hardwareMap.tryGet(
-                Limelight3A.class, LimelightTuning.LIMELIGHT_HARDWARE_NAME);
-        HiveAim hiveCamera = new HiveAim(limelight);
-        HiveAimMath hiveAim = new HiveAimMath();
-        LimelightOdometry odometry = new LimelightOdometry(dt.pinpoint, limelight, dt.restoredFromAuto);
-
+        HiveAim hiveAim = new HiveAim();
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         try {
-            hiveCamera.start();
+            hiveAim.init(hardwareMap, dt, LimelightTuning.Alliance.BLUE);
             waitForStart();
             boolean xWasDown = gamepad1.x;
-            LimelightTuning.HiveTarget targetHive = LimelightTuning.ALLIANCE == LimelightTuning.Alliance.RED
-                    ? LimelightTuning.HiveTarget.RED_AUDIENCE : LimelightTuning.HiveTarget.BLUE_AUDIENCE;
-
             while (opModeIsActive()) {
-                odometry.updateHeading(hiveCamera.getPipelineIndex());
-                LimelightTuning.HiveTarget visibleHive = hiveCamera.getVisibleHive();
-                if (visibleHive != LimelightTuning.HiveTarget.NONE) targetHive = visibleHive;
-
                 boolean xDown = gamepad1.x;
-                if (xDown && !xWasDown && (LimelightTuning.FIELD_CONFIGURED || dt.restoredFromAuto)) {
-                    LimelightTuning.HivePosition target = LimelightTuning.getHivePosition(targetHive);
-                    if (target != null && target.configured) {
-                        hiveAim.startTurnTo(
-                                dt,
-                                DistanceUnit.INCH.fromMeters(target.xMeters),
-                                DistanceUnit.INCH.fromMeters(target.yMeters));
-                    }
-                }
+                boolean driverOverride = Math.abs(gamepad1.left_stick_x) > 0.15
+                        || Math.abs(gamepad1.left_stick_y) > 0.15 || Math.abs(gamepad1.right_stick_x) > 0.15;
+                boolean aiming = hiveAim.updateAim(xDown && !xWasDown, driverOverride);
                 xWasDown = xDown;
-
-                if (Math.abs(gamepad1.left_stick_x) > 0.15
-                        || Math.abs(gamepad1.left_stick_y) > 0.15
-                        || Math.abs(gamepad1.right_stick_x) > 0.15) {
-                    hiveAim.cancelTurn();
-                }
-
-                boolean aiming = hiveAim.updateTurn(dt);
                 if (!aiming) {
                     dt.fieldOrientedDrive(gamepad1);
                     if (gamepad1.options && !LimelightTuning.FIELD_CONFIGURED && !dt.restoredFromAuto) {
@@ -100,7 +71,7 @@ public class ManualDrive extends LinearOpMode {
 
                 // Shooter
                 if (gamepad1.right_trigger_pressed) {
-                    shooter.targetVel = Shooter.OP_MODE_TARGET_VEL;
+                    shooter.targetVel = 1165;
                 }
                 if (gamepad1.left_trigger_pressed) {
                     shooter.targetVel = 0;
@@ -121,9 +92,6 @@ public class ManualDrive extends LinearOpMode {
                 telemetry.addData("Pose (m, deg)", "%.2f, %.2f, %.1f",
                         pose.getX(DistanceUnit.METER), pose.getY(DistanceUnit.METER),
                         pose.getHeading(AngleUnit.DEGREES));
-                telemetry.addData("Limelight", limelight != null && limelight.isConnected() ? "OK" : "OFF");
-                telemetry.addData("Alliance", LimelightTuning.ALLIANCE);
-                telemetry.addData("Seen / Target", "%s / %s", hiveCamera.getDetectedHive(), targetHive);
                 telemetry.addData("Aiming (x/cross)", "%s (%s/%s)", aiming, gamepad1.x, gamepad1.cross);
                 telemetry.update();
             }
@@ -132,8 +100,8 @@ public class ManualDrive extends LinearOpMode {
             shooter.stop();
             Intake.stop();
             transfer.stop();
-            odometry.close();
-            hiveCamera.stop();
+            hiveAim.stop();
         }
     }
 }
+

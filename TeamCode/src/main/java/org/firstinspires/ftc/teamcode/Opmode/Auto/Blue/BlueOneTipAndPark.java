@@ -24,8 +24,8 @@ public class BlueOneTipAndPark extends LinearOpMode {
 
   @Override
   public void runOpMode() throws InterruptedException {
-    Pose2d startPose = new Pose2d(-66, 16, Math.toRadians(0));
-    Pose2d shootPose = new Pose2d(-66, 16, Math.toRadians(0));
+    Pose2d startPose = new Pose2d(-62, 13, Math.toRadians(180));
+    Pose2d shootPose = new Pose2d(-61, 13, Math.toRadians(180));
     MecanumDrive drive = new MecanumDrive(hardwareMap, startPose);
 
     RobotSystem robotSystem = new RobotSystem();
@@ -36,15 +36,15 @@ public class BlueOneTipAndPark extends LinearOpMode {
     TrajectoryActionBuilder fromStartToScore =
         drive
             .actionBuilder(startPose)
-            .setTangent(180)
-            .splineToLinearHeading(shootPose, Math.toRadians(180));
+            // The red path passes 180 radians here; rotate its actual tangent by half a turn.
+            .setTangent(180.0 + Math.PI)
+            .splineToLinearHeading(shootPose, Math.toRadians(0));
 
     TrajectoryActionBuilder FromScoreToGarden =
         drive
             .actionBuilder(shootPose)
-            .setTangent(Math.toRadians(60))
-            .splineToLinearHeading(new Pose2d(-66, 66, Math.toRadians(0)), Math.toRadians(180));
-    // still need to chamge it from here
+            .setTangent(Math.toRadians(70))
+            .splineToLinearHeading(new Pose2d(-61, 60.5, Math.toRadians(180)), Math.toRadians(180));
     TrajectoryActionBuilder fromGardenToShoot =
         FromScoreToGarden.endTrajectory()
             .fresh()
@@ -57,7 +57,7 @@ public class BlueOneTipAndPark extends LinearOpMode {
             .endTrajectory()
             .fresh()
             .setTangent(Math.toRadians(60))
-            .splineToLinearHeading(new Pose2d(30, 62, 0), Math.toRadians(0));
+            .splineToLinearHeading(new Pose2d(24, 56, Math.PI), Math.toRadians(0));
 
     // endregion
 
