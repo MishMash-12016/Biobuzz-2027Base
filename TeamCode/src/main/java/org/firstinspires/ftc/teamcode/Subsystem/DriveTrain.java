@@ -135,15 +135,12 @@ public class DriveTrain extends SubsystemBase {
     }
 
 
-    /**
-     * Returns the current Pose2D position and heading from the Pinpoint localizer.
-     */
+
     public Pose2D getPosition() {
         return pinpoint.getPosition();
     }
-    /**
-     * Resets the Pinpoint position and IMU heading back to zero.
-     */
+
+
     public void resetPose() {
         pinpoint.resetPosAndIMU();
     }

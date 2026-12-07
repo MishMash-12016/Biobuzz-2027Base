@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.vision;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.Limelight3A;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -11,6 +10,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
 
+import java.util.function.DoublePredicate;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -21,7 +21,7 @@ public final class LimelightOdometry {
     private static final double MAX_YAW_DRIFT_DEG = 5.0;
 
     private final GoBildaPinpointDriver pinpoint;
-    private final Limelight3A camera;
+    private final DoublePredicate sendHeading;
     private final ExecutorService yawExecutor = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "LimelightYaw");
         t.setDaemon(true);
@@ -35,13 +35,9 @@ public final class LimelightOdometry {
     private volatile long lastYawSentNanos = Long.MIN_VALUE;
     private volatile double lastYawSentDeg = Double.NaN;
 
-    public LimelightOdometry(GoBildaPinpointDriver pinpoint, Limelight3A camera) {
-        this(pinpoint, camera, false);
-    }
-
-    public LimelightOdometry(GoBildaPinpointDriver pinpoint, Limelight3A camera, boolean alreadyInitialized) {
+    LimelightOdometry(GoBildaPinpointDriver pinpoint, DoublePredicate sendHeading, boolean alreadyInitialized) {
         this.pinpoint = pinpoint;
-        this.camera = camera;
+        this.sendHeading = sendHeading;
         this.initialized = alreadyInitialized;
     }
 
@@ -49,7 +45,7 @@ public final class LimelightOdometry {
         yawExecutor.shutdownNow();
     }
 
-    public double updateHeading(int aprilTagPipeline) {
+    public double updateHeading(int aprilTagPipeline, LLResult frame, boolean connected) {
         pinpoint.update();
         if (pinpoint.getDeviceStatus() != GoBildaPinpointDriver.DeviceStatus.READY) {
             return Double.NaN;
@@ -68,13 +64,39 @@ public final class LimelightOdometry {
 
         Pose2D pose = pinpoint.getPosition();
         double heading = pose.getHeading(AngleUnit.DEGREES);
-        if (!LimelightTuning.ENABLE_MEGATAG2 || camera == null || !camera.isConnected()) {
+        if (!LimelightTuning.ENABLE_MEGATAG2 || !connected) {
             lastYawSentNanos = Long.MIN_VALUE;
             return heading;
         }
 
-        correctPosition(pose, heading, aprilTagPipeline);
+        correctPosition(pose, heading, aprilTagPipeline, frame);
         return heading;
+    }
+
+    public boolean syncFieldPoseFromTags(int aprilTagPipeline, LLResult frame) {
+        if (pinpoint.getDeviceStatus() != GoBildaPinpointDriver.DeviceStatus.READY) return false;
+
+        if (frame == null || !frame.isValid() || frame.getPipelineIndex() != aprilTagPipeline
+                || frame.getStaleness() > 100 || frame.getBotposeTagCount() < 2) return false;
+
+        // MegaTag1 estimates heading from the tags independently of the Pinpoint heading.
+        Pose3D observation = frame.getBotpose();
+        if (observation == null || observation.getPosition() == null
+                || observation.getOrientation() == null) return false;
+        Position position = observation.getPosition().toUnit(DistanceUnit.METER);
+        double yaw = observation.getOrientation().getYaw(AngleUnit.DEGREES);
+        if (!Double.isFinite(position.x) || !Double.isFinite(position.y) || !Double.isFinite(yaw)
+                || (position.x == 0.0 && position.y == 0.0 && position.z == 0.0)) return false;
+
+        pinpoint.setPosition(new Pose2D(DistanceUnit.METER, position.x, position.y, AngleUnit.DEGREES, yaw));
+        initialized = true;
+        lastFrame = frame.getTimestamp();
+        lastYawSentNanos = Long.MIN_VALUE;
+        return true;
+    }
+
+    public boolean hasConfiguredFieldPose() {
+        return LimelightTuning.FIELD_CONFIGURED && initialized;
     }
 
     private void initializeFieldPose() {
@@ -93,7 +115,7 @@ public final class LimelightOdometry {
         }
         yawExecutor.execute(() -> {
             try {
-                if (camera.updateRobotOrientation(heading)) {
+                if (sendHeading.test(heading)) {
                     lastYawSentDeg = heading;
                     lastYawSentNanos = sampledNanos;
                 }
@@ -103,7 +125,7 @@ public final class LimelightOdometry {
         });
     }
 
-    private void correctPosition(Pose2D pose, double heading, int aprilTagPipeline) {
+    private void correctPosition(Pose2D pose, double heading, int aprilTagPipeline, LLResult frame) {
         long now = System.nanoTime();
         if (lastVisionUpdate != Long.MIN_VALUE
                 && now - lastVisionUpdate < CORRECTION_INTERVAL_NANOS) return;
@@ -122,7 +144,6 @@ public final class LimelightOdometry {
         double turnSpeed = Math.abs(pinpoint.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES));
         if (!Double.isFinite(turnSpeed) || turnSpeed > LimelightTuning.MAX_TURN_SPEED_DEG_PER_SEC) return;
 
-        LLResult frame = camera.getLatestResult();
         if (frame == null || !frame.isValid() || frame.getPipelineIndex() != aprilTagPipeline
                 || frame.getStaleness() > 100 || frame.getBotposeTagCount() == 0) return;
 
