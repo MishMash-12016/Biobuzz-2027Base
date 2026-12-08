@@ -55,9 +55,16 @@ public class BlueTwoTipAndParkMeepMeep {
                 .setTangent(toRadians(0))
                 .splineToSplineHeading(pose(53, 10, 360), toRadians(0))
                 .waitSeconds(1)
+
+                // Wait for the flower intake to lower before driving to the flower.
+                .waitSeconds(0.5)
+                .lineToLinearHeading(pose(56.1471, 33, 165))
+                .waitSeconds(INTAKE_TRANSFER_SECONDS)
+
+                // Retract at the flower, return to shoot, then park.
+                .lineToLinearHeading(pose(50, 10, 360))
                 .waitSeconds(1.5)
 
-                // The preview parks directly from the last scoring pose.
                 .setTangent(toRadians(90))
                 .splineToLinearHeading(pose(44, 60, 360), toRadians(90))
                 .build();

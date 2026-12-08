@@ -1,19 +1,17 @@
 package org.firstinspires.ftc.teamcode.Opmode.TeleOp;
 
-import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.teamcode.Subsystem.DriveTrain;
+import org.firstinspires.ftc.teamcode.RobotSystem;
+
 import org.firstinspires.ftc.teamcode.Subsystem.Intake;
-import org.firstinspires.ftc.teamcode.Subsystem.Shooter;
-import org.firstinspires.ftc.teamcode.Subsystem.Stopper;
-import org.firstinspires.ftc.teamcode.Subsystem.Transfer;
 import org.firstinspires.ftc.teamcode.vision.HiveAim;
 import org.firstinspires.ftc.teamcode.vision.LimelightTuning;
 
@@ -24,24 +22,15 @@ public class TeleopBlue extends LinearOpMode {
         for (LynxModule module : hardwareMap.getAll(LynxModule.class)) {
             module.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
-
-        DriveTrain dt = new DriveTrain();
-        Intake intake = new Intake();
-        Shooter shooter = new Shooter();
-        Transfer transfer = new Transfer();
-        Stopper stopper = new Stopper();
-
-        dt.init(hardwareMap);
-        intake.init(hardwareMap);
-        shooter.init(hardwareMap);
-        transfer.init(hardwareMap);
-        stopper.init(hardwareMap);
+        RobotSystem robotSystem=new RobotSystem();
+        robotSystem.init(hardwareMap);
 
         HiveAim hiveAim = new HiveAim();
-        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-
         try {
-            hiveAim.init(hardwareMap, dt, LimelightTuning.Alliance.BLUE);
+            hiveAim.init(hardwareMap, robotSystem.driveTrain, LimelightTuning.Alliance.BLUE);
+            while (opModeInInit()) {
+                sleep(20);
+            }
             waitForStart();
             boolean xWasDown = gamepad1.x;
             while (opModeIsActive()) {
@@ -51,44 +40,52 @@ public class TeleopBlue extends LinearOpMode {
                 boolean aiming = hiveAim.updateAim(xDown && !xWasDown, driverOverride);
                 xWasDown = xDown;
                 if (!aiming) {
-                    dt.fieldOrientedDrive(gamepad1);
-                    if (gamepad1.options && !LimelightTuning.FIELD_CONFIGURED && !dt.restoredFromAuto) {
-                        dt.resetHeading();
+                    robotSystem.driveTrain.fieldOrientedDrive(gamepad1);
+                    if (gamepad1.options && !LimelightTuning.FIELD_CONFIGURED && !robotSystem.driveTrain.restoredFromAuto) {
+                        robotSystem.driveTrain.resetHeading();
                     }
                 }
 
                 // Intake + Transfer
                 if (gamepad1.right_bumper) {
                     Intake.collect();
-                    transfer.TransferRunning();
+                    robotSystem.transfer.TransferRunning();
                 } else if (gamepad1.left_bumper) {
                     Intake.eject();
-                    transfer.eject();
+                    robotSystem.transfer.eject();
                 } else {
                     Intake.stop();
-                    transfer.stop();
+                    robotSystem.intake.stop();
                 }
 
                 // Shooter
                 if (gamepad1.right_trigger_pressed) {
-                    shooter.targetVel = 1165;
+                    robotSystem.shooter.targetVel = 1144;
                 }
                 if (gamepad1.left_trigger_pressed) {
-                    shooter.targetVel = 0;
+                    robotSystem.shooter.targetVel = 0;
                 }
-                shooter.spin(shooter.targetVel);
+                robotSystem.shooter.spin(robotSystem.shooter.targetVel);
 
                 // Stopper
                 if (gamepad1.dpad_up) {
-                    stopper.up();
+                    robotSystem.stopper.up();
                 }
                 if (gamepad1.dpad_down) {
-                    stopper.down();
+                    robotSystem.stopper.down();
+                }
+                //flowerintake
+                if (gamepad1.dpad_up) {
+                    robotSystem.flowerIntake.up();
+                }
+                if (gamepad1.dpad_down) {
+                    robotSystem.flowerIntake.down();
                 }
 
-                shooter.printVelocity();
-                Pose2D pose = dt.getPosition();
-                telemetry.addData("Pinpoint", dt.pinpoint.getDeviceStatus());
+
+                robotSystem.shooter.printVelocity();
+                Pose2D pose = robotSystem.driveTrain.getPosition();
+                telemetry.addData("Pinpoint", robotSystem.driveTrain.pinpoint.getDeviceStatus());
                 telemetry.addData("Pose (m, deg)", "%.2f, %.2f, %.1f",
                         pose.getX(DistanceUnit.METER), pose.getY(DistanceUnit.METER),
                         pose.getHeading(AngleUnit.DEGREES));
@@ -96,10 +93,10 @@ public class TeleopBlue extends LinearOpMode {
                 telemetry.update();
             }
         } finally {
-            dt.driveRobotCentric(0.0, 0.0, 0.0);
-            shooter.stop();
+            robotSystem.driveTrain.driveRobotCentric(0.0, 0.0, 0.0);
+            robotSystem.shooter.stop();
             Intake.stop();
-            transfer.stop();
+            robotSystem.intake.stop();
             hiveAim.stop();
         }
     }

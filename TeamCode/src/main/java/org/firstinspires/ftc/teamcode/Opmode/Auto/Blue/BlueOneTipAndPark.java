@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.RaceAction;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
@@ -14,6 +15,8 @@ import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 
 import org.firstinspires.ftc.teamcode.Librarys.MecanumDrive;
 import org.firstinspires.ftc.teamcode.RobotSystem;
+import org.firstinspires.ftc.teamcode.Subsystem.DriveTrain;
+import org.firstinspires.ftc.teamcode.Subsystem.Intake;
 
 @Config
 @Autonomous(group = "AutonomousBlue")
@@ -26,6 +29,7 @@ public class BlueOneTipAndPark extends LinearOpMode {
   public void runOpMode() throws InterruptedException {
     Pose2d startPose = new Pose2d(-62, 13, Math.toRadians(180));
     Pose2d shootPose = new Pose2d(-61, 13, Math.toRadians(180));
+    DriveTrain.clearSavedAutoPose();
     MecanumDrive drive = new MecanumDrive(hardwareMap, startPose);
 
     RobotSystem robotSystem = new RobotSystem();
@@ -73,13 +77,7 @@ public class BlueOneTipAndPark extends LinearOpMode {
 
     if (isStopRequested()) return;
 
-    Actions.runBlocking(
-        new ParallelAction(
-            // Continuous PIDF shooter action running in parallel with all other actions
-            robotSystem.shooter.continuousAction(),
-
-            // Main autonomous sequence
-            new SequentialAction(
+    Action route = new SequentialAction(
                 // 1. stopper up
                 robotSystem.stopper.upAction(),
 
@@ -113,9 +111,17 @@ public class BlueOneTipAndPark extends LinearOpMode {
                 new SleepAction(INTAKE_TRANSFER_TIME),
                 new ParallelAction(
                     robotSystem.transfer.stopAction(), robotSystem.stopper.upAction()),
-                ActionPark)));
+                ActionPark);
 
-    robotSystem.shooter.stop();
+    try {
+        Actions.runBlocking(new RaceAction(packet -> !isStopRequested(),
+                robotSystem.shooter.continuousAction(), route));
+    } finally {
+        robotSystem.shooter.stop();
+        Intake.stop();
+        robotSystem.transfer.stop();
+        robotSystem.hiveAim.stop();
+    }
   }
 
   public static boolean isHiveUp() {

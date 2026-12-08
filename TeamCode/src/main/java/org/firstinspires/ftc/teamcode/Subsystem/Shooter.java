@@ -30,7 +30,7 @@ public class Shooter {
 
     // Tunable via FTC Dashboard (must be public static double primitive)
     public static double IdealVoltage = 11.5;
-    public static double KP = 0.02;
+    public static double KP = 0.0203;
     public static double KI = 0;
     public static double KD = 0;
     public static double KF = 0.0007575;
@@ -63,12 +63,6 @@ public class Shooter {
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
         // Adding each val with a key
-        lut.add(1.1, 0.2);
-        lut.add(2.7, .5);
-        lut.add(3.6, 0.75);
-        lut.add(4.1, 0.9);
-        lut.add(5, 1);
-        lut.createLUT();
     }
 
     public double interpolate(double distance) {

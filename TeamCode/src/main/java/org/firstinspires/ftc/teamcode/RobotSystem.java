@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.Subsystem.DriveTrain;
+import org.firstinspires.ftc.teamcode.Subsystem.FlowerIntake;
 import org.firstinspires.ftc.teamcode.Subsystem.Intake;
 import org.firstinspires.ftc.teamcode.Subsystem.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystem.Stopper;
@@ -15,6 +16,7 @@ public class RobotSystem {
     public Shooter shooter;
     public Stopper stopper;
     public Transfer transfer;
+    public FlowerIntake flowerIntake;
     public HiveAim aprilTag;
     public HiveAim hiveAim;
 
@@ -45,5 +47,7 @@ public class RobotSystem {
         aprilTag = new HiveAim();
         aprilTag.init(hardwareMap);
         hiveAim = aprilTag;
+        flowerIntake= new FlowerIntake();
+        flowerIntake.init(hardwareMap);
     }
 }

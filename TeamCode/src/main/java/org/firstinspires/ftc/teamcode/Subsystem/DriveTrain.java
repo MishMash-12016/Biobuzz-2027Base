@@ -19,10 +19,13 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
+import org.firstinspires.ftc.teamcode.Librarys.MecanumDrive;
+import org.firstinspires.ftc.teamcode.Librarys.PinpointLocalizer;
+
 public class DriveTrain extends SubsystemBase {
     private static final MecanumKinematics POWER_KINEMATICS = new MecanumKinematics(1.0);
     public static double lastHeading;
-    public static Pose2D savedAutoPose = null;
+    private static volatile Pose2D savedAutoPose;
     public boolean restoredFromAuto = false;
 
     private DcMotor frontLeft;
@@ -33,8 +36,21 @@ public class DriveTrain extends SubsystemBase {
 
     private FtcDashboard Dashboard;
 
+    public static void clearSavedAutoPose() {
+        savedAutoPose = null;
+    }
+
+    public static void saveParkingPose(MecanumDrive drive) {
+        PinpointLocalizer pinpoint = (PinpointLocalizer) drive.localizer;
+        pinpoint.update();
+        if (pinpoint.driver.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY) {
+            savePoseFromAuto(pinpoint.getPose());
+        }
+    }
+
     public static void savePoseFromAuto(Pose2d pose) {
-        if (pose == null) return;
+        if (pose == null || !Double.isFinite(pose.position.x) || !Double.isFinite(pose.position.y)
+                || !Double.isFinite(pose.heading.toDouble())) return;
         savedAutoPose = new Pose2D(DistanceUnit.INCH, pose.position.x, pose.position.y,
                 AngleUnit.RADIANS, pose.heading.toDouble());
     }

@@ -2,9 +2,13 @@ package org.firstinspires.ftc.teamcode.Opmode.TeleOp;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.PwmControl;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -71,7 +75,7 @@ public class TeleopRed extends LinearOpMode {
 
                 // Shooter
                 if (gamepad1.right_trigger_pressed) {
-                    shooter.targetVel = 1165;
+                    shooter.targetVel = 1144;
                 }
                 if (gamepad1.left_trigger_pressed) {
                     shooter.targetVel = 0;
@@ -86,14 +90,6 @@ public class TeleopRed extends LinearOpMode {
                     stopper.down();
                 }
 
-                shooter.printVelocity();
-                Pose2D pose = dt.getPosition();
-                telemetry.addData("Pinpoint", dt.pinpoint.getDeviceStatus());
-                telemetry.addData("Pose (m, deg)", "%.2f, %.2f, %.1f",
-                        pose.getX(DistanceUnit.METER), pose.getY(DistanceUnit.METER),
-                        pose.getHeading(AngleUnit.DEGREES));
-                telemetry.addData("Aiming (x/cross)", "%s (%s/%s)", aiming, gamepad1.x, gamepad1.cross);
-                telemetry.update();
             }
         } finally {
             dt.driveRobotCentric(0.0, 0.0, 0.0);
