@@ -14,10 +14,14 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
+import com.seattlesolvers.solverslib.drivebase.MecanumDrive;
+import com.seattlesolvers.solverslib.hardware.motors.Motor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+
+import org.firstinspires.ftc.teamcode.Opmode.TeleOp.ManualDrive;
 
 public class DriveTrain extends SubsystemBase {
     private static final MecanumKinematics POWER_KINEMATICS = new MecanumKinematics(1.0);
@@ -25,10 +29,11 @@ public class DriveTrain extends SubsystemBase {
     public static Pose2D savedAutoPose = null;
     public boolean restoredFromAuto = false;
 
-    private DcMotor frontLeft;
-    private DcMotor frontRight;
-    private DcMotor backLeft;
-    private DcMotor backRight;
+    private Motor frontLeft;
+    private Motor frontRight;
+    private Motor backLeft;
+    private Motor backRight;
+    private MecanumDrive mecanumDrive;
     public GoBildaPinpointDriver pinpoint;
 
     private FtcDashboard Dashboard;
@@ -61,21 +66,17 @@ public class DriveTrain extends SubsystemBase {
 
     public void initDriveMotors(HardwareMap hardwareMap) {
         // Initialize motors
-        frontLeft = hardwareMap.get(DcMotor.class,  "fl");
-        frontRight = hardwareMap.get(DcMotor.class, "fr");
-        backLeft = hardwareMap.get(DcMotor.class,   "bl");
-        backRight = hardwareMap.get(DcMotor.class,  "br");
+        frontLeft =  new Motor(hardwareMap,"fl");
+        frontRight =new Motor (hardwareMap, "fr");
+        backLeft = new Motor(hardwareMap,   "bl");
+        backRight = new Motor(hardwareMap, "br");
 
-        // TODO Change
-        frontLeft.setDirection(DcMotorSimple.Direction.FORWARD);
-        frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
-        backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
-        backRight.setDirection(DcMotorSimple.Direction.FORWARD);
+        frontLeft.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
+        frontRight.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
+        backLeft.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
+        backRight.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
 
-        frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        mecanumDrive = new MecanumDrive(frontLeft, frontRight, backLeft, backRight);
     }
 
     public void configurePinpoint() {
@@ -109,7 +110,7 @@ public class DriveTrain extends SubsystemBase {
     }
 
     public void setDrivePowers(PoseVelocity2d powers) {
-        MecanumKinematics.WheelVelocities<Time> wheels =
+        MecanumKinematics.WheelVelocities<Time> wheels = //delete later
                 POWER_KINEMATICS.inverse(PoseVelocity2dDual.constant(powers, 1));
         double normalization = Math.max(1.0,
                 Math.abs(powers.linearVel.x) + Math.abs(powers.linearVel.y) + Math.abs(powers.angVel));
@@ -131,7 +132,7 @@ public class DriveTrain extends SubsystemBase {
         double robotDriveForwardPower = fieldRightPower * Math.sin(-robotHeadingRadians)
                 + fieldForwardPower * Math.cos(-robotHeadingRadians);
 
-        driveRobotCentric(robotStrafeRightPower, robotDriveForwardPower, turnRightPower);
+        mecanumDrive.driveRobotCentric(robotStrafeRightPower, robotDriveForwardPower, turnRightPower);
     }
 
 
