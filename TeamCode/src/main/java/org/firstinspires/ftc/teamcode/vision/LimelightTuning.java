@@ -22,9 +22,9 @@ public final class LimelightTuning {
     // לכוונן על רובוט
     public static double TURN_KD = 0.0;
     // לכוונן (0-1)
-    public static double MIN_TURN_POWER = 0.12;
+    public static double MIN_TURN_POWER = 0.30;
     // לכוונן (0-1)
-    public static double MAX_TURN_POWER = 0.30;
+    public static double MAX_TURN_POWER = 0.50;
 
     public static double CAMERA_PITCH_DEGREES = 30.0;
     public static double LENS_HEIGHT_METERS = 0.31;
@@ -56,8 +56,6 @@ public final class LimelightTuning {
         public double xMeters = 0.0;
         public double yMeters = 0.0;
         public boolean configured = false;
-
-        public HivePosition() {}
 
         public HivePosition(double xMeters, double yMeters, boolean configured) {
             this.xMeters = xMeters;

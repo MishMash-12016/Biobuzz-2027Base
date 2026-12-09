@@ -76,7 +76,6 @@ public class DriveTrain extends SubsystemBase {
     }
 
     public void initDriveMotors(HardwareMap hardwareMap) {
-        // Initialize motors
         frontLeft = hardwareMap.get(DcMotor.class,  "fl");
         frontRight = hardwareMap.get(DcMotor.class, "fr");
         backLeft = hardwareMap.get(DcMotor.class,   "bl");
@@ -109,9 +108,7 @@ public class DriveTrain extends SubsystemBase {
         }
     }
 
-    /**
-     * Updates the Pinpoint odometry computer.
-     */
+
     public void update() {
         pinpoint.update();
     }
@@ -151,15 +148,11 @@ public class DriveTrain extends SubsystemBase {
     }
 
 
-    /**
-     * Returns the current Pose2D position and heading from the Pinpoint localizer.
-     */
+
     public Pose2D getPosition() {
         return pinpoint.getPosition();
     }
-    /**
-     * Resets the Pinpoint position and IMU heading back to zero.
-     */
+
     public void resetPose() {
         pinpoint.resetPosAndIMU();
     }

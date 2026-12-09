@@ -8,9 +8,10 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 @Config
-public class Stopper  {
+public class Stopper   extends SubsystemBase {
     private static Servo servo;
     private FtcDashboard Dashboard;
     public static double down = 0.6;

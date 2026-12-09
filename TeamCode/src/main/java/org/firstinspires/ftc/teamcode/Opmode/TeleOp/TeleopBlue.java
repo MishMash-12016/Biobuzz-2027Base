@@ -25,9 +25,8 @@ public class TeleopBlue extends LinearOpMode {
         RobotSystem robotSystem=new RobotSystem();
         robotSystem.initTele(hardwareMap);
 
-        HiveAim hiveAim = new HiveAim();
         try {
-            hiveAim.init(hardwareMap, robotSystem.driveTrain, LimelightTuning.Alliance.BLUE);
+            robotSystem.hiveAim.init(hardwareMap, robotSystem.driveTrain, LimelightTuning.Alliance.BLUE);
             while (opModeInInit()) {
                 sleep(20);
             }
@@ -37,7 +36,7 @@ public class TeleopBlue extends LinearOpMode {
                 boolean xDown = gamepad1.x;
                 boolean driverOverride = Math.abs(gamepad1.left_stick_x) > 0.15
                         || Math.abs(gamepad1.left_stick_y) > 0.15 || Math.abs(gamepad1.right_stick_x) > 0.15;
-                boolean aiming = hiveAim.updateAim(xDown && !xWasDown, driverOverride);
+                boolean aiming = robotSystem.hiveAim.updateAim(xDown && !xWasDown, driverOverride);
                 xWasDown = xDown;
                 if (!aiming) {
                     robotSystem.driveTrain.fieldOrientedDrive(gamepad1);
@@ -48,19 +47,19 @@ public class TeleopBlue extends LinearOpMode {
 
                 // Intake + Transfer
                 if (gamepad1.right_bumper) {
-                    Intake.collect();
+                    robotSystem.intake.collect();
                     robotSystem.transfer.TransferRunning();
                 } else if (gamepad1.left_bumper) {
-                    Intake.eject();
+                    robotSystem.intake.eject();
                     robotSystem.transfer.eject();
                 } else {
-                    Intake.stop();
                     robotSystem.intake.stop();
+                    robotSystem.transfer.stop();
                 }
 
                 // Shooter
                 if (gamepad1.right_trigger_pressed) {
-                    robotSystem.shooter.targetVel = 1144;
+                    robotSystem.shooter.targetVel = 1140;
                 }
                 if (gamepad1.left_trigger_pressed) {
                     robotSystem.shooter.targetVel = 0;
@@ -98,7 +97,7 @@ public class TeleopBlue extends LinearOpMode {
             robotSystem.shooter.stop();
             Intake.stop();
             robotSystem.intake.stop();
-            hiveAim.stop();
+            robotSystem.hiveAim.stop();
         }
     }
 }

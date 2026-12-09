@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.RobotSystem;
 import org.firstinspires.ftc.teamcode.Subsystem.DriveTrain;
 import org.firstinspires.ftc.teamcode.Subsystem.Intake;
 import org.firstinspires.ftc.teamcode.Subsystem.Shooter;
@@ -29,23 +30,15 @@ public class TeleopRed extends LinearOpMode {
             module.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
 
-        DriveTrain dt = new DriveTrain();
-        Intake intake = new Intake();
-        Shooter shooter = new Shooter();
-        Transfer transfer = new Transfer();
-        Stopper stopper = new Stopper();
-
-        dt.init(hardwareMap);
-        intake.init(hardwareMap);
-        shooter.init(hardwareMap);
-        transfer.init(hardwareMap);
-        stopper.init(hardwareMap);
+        RobotSystem robotSystem=new RobotSystem();
+        robotSystem.initTele(hardwareMap);
 
         HiveAim hiveAim = new HiveAim();
-        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-
         try {
-            hiveAim.init(hardwareMap, dt, LimelightTuning.Alliance.RED);
+            hiveAim.init(hardwareMap, robotSystem.driveTrain, LimelightTuning.Alliance.RED);
+            while (opModeInInit()) {
+                sleep(20);
+            }
             waitForStart();
             boolean xWasDown = gamepad1.x;
             while (opModeIsActive()) {
@@ -55,47 +48,64 @@ public class TeleopRed extends LinearOpMode {
                 boolean aiming = hiveAim.updateAim(xDown && !xWasDown, driverOverride);
                 xWasDown = xDown;
                 if (!aiming) {
-                    dt.fieldOrientedDrive(gamepad1);
-                    if (gamepad1.options && !LimelightTuning.FIELD_CONFIGURED && !dt.restoredFromAuto) {
-                        dt.resetHeading();
+                    robotSystem.driveTrain.fieldOrientedDrive(gamepad1);
+                    if (gamepad1.options && !LimelightTuning.FIELD_CONFIGURED && !robotSystem.driveTrain.restoredFromAuto) {
+                        robotSystem.driveTrain.resetHeading();
                     }
                 }
 
                 // Intake + Transfer
                 if (gamepad1.right_bumper) {
-                    Intake.collect();
-                    transfer.TransferRunning();
+                    robotSystem.intake.collect();
+                    robotSystem.transfer.TransferRunning();
                 } else if (gamepad1.left_bumper) {
-                    Intake.eject();
-                    transfer.eject();
+                    robotSystem.intake.eject();
+                    robotSystem.transfer.eject();
                 } else {
-                    Intake.stop();
-                    transfer.stop();
+                    robotSystem.intake.stop();
+                    robotSystem.transfer.stop();
                 }
 
                 // Shooter
                 if (gamepad1.right_trigger_pressed) {
-                    shooter.targetVel = 1144;
+                    robotSystem.shooter.targetVel = 1140;
                 }
                 if (gamepad1.left_trigger_pressed) {
-                    shooter.targetVel = 0;
+                    robotSystem.shooter.targetVel = 0;
                 }
-                shooter.spin(shooter.targetVel);
+                robotSystem.shooter.spin(robotSystem.shooter.targetVel);
 
                 // Stopper
                 if (gamepad1.dpad_up) {
-                    stopper.up();
+                    robotSystem.stopper.up();
                 }
                 if (gamepad1.dpad_down) {
-                    stopper.down();
+                    robotSystem.stopper.down();
+                }
+                //flowerintake
+                if (gamepad1.dpad_up) {
+                    robotSystem.flowerIntake.up();
+                }
+                if (gamepad1.dpad_down) {
+                    robotSystem.flowerIntake.down();
                 }
 
+
+
+                robotSystem.shooter.printVelocity();
+                Pose2D pose = robotSystem.driveTrain.getPosition();
+                telemetry.addData("Pinpoint", robotSystem.driveTrain.pinpoint.getDeviceStatus());
+                telemetry.addData("Pose (m, deg)", "%.2f, %.2f, %.1f",
+                        pose.getX(DistanceUnit.METER), pose.getY(DistanceUnit.METER),
+                        pose.getHeading(AngleUnit.DEGREES));
+                telemetry.addData("Aiming (x/cross)", "%s (%s/%s)", aiming, gamepad1.x, gamepad1.cross);
+                telemetry.update();
             }
         } finally {
-            dt.driveRobotCentric(0.0, 0.0, 0.0);
-            shooter.stop();
+            robotSystem.driveTrain.driveRobotCentric(0.0, 0.0, 0.0);
+            robotSystem.shooter.stop();
             Intake.stop();
-            transfer.stop();
+            robotSystem.intake.stop();
             hiveAim.stop();
         }
     }

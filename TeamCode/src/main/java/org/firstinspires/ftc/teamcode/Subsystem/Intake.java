@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
-public class Intake extends SubsystemBase {
+public class Intake  extends SubsystemBase {
     private static DcMotor intake;
 
     public void init(HardwareMap hardwareMap ){

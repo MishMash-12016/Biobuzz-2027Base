@@ -8,8 +8,10 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.seattlesolvers.solverslib.command.SubsystemBase;
+
 @Config
-public class FlowerIntake {
+public class FlowerIntake extends SubsystemBase {
     private static Servo servo;
     public static double down =0.9 ;
     public static double up =0.3 ;
