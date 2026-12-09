@@ -36,21 +36,9 @@ public class MeepMeep {
 
                       .splineToSplineHeading(new Pose2d(-24, -42, Math.toRadians(0)),Math.toRadians(180))
 
-                      .splineToSplineHeading(new Pose2d(-53, -10, Math.toRadians(180)), Math.toRadians(180))
-                      .waitSeconds(1)
+                              .splineToSplineHeading(new Pose2d(-50, -14, Math.toRadians(180)),Math.toRadians(180))
 
-                      // Approach with the stopper up and flower intake lowered.
-                      .setTangent(Math.toRadians(270))
-                      .splineToLinearHeading(new Pose2d(-60, -30, Math.toRadians(180)), Math.toRadians(180))
-                      .waitSeconds(2.0)
-
-                      // Retract at the flower, return to shoot, then park.
-                      .setTangent(Math.toRadians(0))
-                      .splineToLinearHeading(new Pose2d(-50, -10, Math.toRadians(180)), Math.toRadians(90))
-                      .waitSeconds(1.5)
-                      .setTangent(Math.toRadians(270))
-                      .splineToLinearHeading(new Pose2d(-44, -60, Math.toRadians(180)), Math.toRadians(270))
-                      .build();
+            .build();
 
             });
     //   .setTangent(Math.toRadians(180))
