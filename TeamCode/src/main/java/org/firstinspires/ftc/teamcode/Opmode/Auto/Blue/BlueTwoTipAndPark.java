@@ -84,7 +84,7 @@ public class BlueTwoTipAndPark extends LinearOpMode {
                         .fresh()
                         .splineToSplineHeading(new Pose2d(53, 10, Math.toRadians(360)),Math.toRadians(0));
 
-        Pose2d hiveDownFlowerPose = new Pose2d(56.1471, 30, Math.toRadians(160));
+        Pose2d hiveDownFlowerPose = new Pose2d(57, 28, Math.toRadians(108));
         Pose2d secondShootPose = new Pose2d(50, 10, Math.toRadians(360));
         TrajectoryActionBuilder fromSecondShootToFlower =
                 fromTurnPointToSecondShootPose.endTrajectory()
@@ -160,21 +160,16 @@ public class BlueTwoTipAndPark extends LinearOpMode {
 
         Action route = new SequentialAction(
                                 FlowerIntake.Up.up(),
-                                // 1. stopper up
                                 robotSystem.stopper.upAction(),
 
-                                // 2. shooter spin (switches targetVel to SHOOTER_VELOCITY)
                                 robotSystem.shooter.spinAction(SHOOTER_VELOCITY),
 
                                 ActionFromStartToScore,
 
-                                // 3. wait until shooter gets to target velocity
                                 robotSystem.shooter.waitForVelocityAction(SHOOTER_VELOCITY),
 
-                                // 4. stopper down
                                 robotSystem.stopper.downAction(),
 
-                                // 5. intake, transfer run
                                 new ParallelAction(
                                         robotSystem.intake.collectAction(),
                                         robotSystem.transfer.transferRunningAction()

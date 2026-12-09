@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Opmode.TeleOp;
+package org.firstinspires.ftc.teamcode.Opmode.TeleOp.test;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;

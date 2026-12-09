@@ -68,9 +68,6 @@ public class HiveAim {
         return aiming;
     }
 
-    public void clearFieldReference() {
-        hasFieldReference = false;
-    }
 
     public void start() {
         pipeline = LimelightTuning.APRIL_TAG_PIPELINE;

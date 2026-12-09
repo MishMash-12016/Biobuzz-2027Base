@@ -23,7 +23,7 @@ public class TeleopBlue extends LinearOpMode {
             module.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
         RobotSystem robotSystem=new RobotSystem();
-        robotSystem.init(hardwareMap);
+        robotSystem.initTele(hardwareMap);
 
         HiveAim hiveAim = new HiveAim();
         try {
@@ -81,6 +81,7 @@ public class TeleopBlue extends LinearOpMode {
                 if (gamepad1.dpad_down) {
                     robotSystem.flowerIntake.down();
                 }
+
 
 
                 robotSystem.shooter.printVelocity();
