@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.Subsystem;
+
 import androidx.annotation.NonNull;
+
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
@@ -9,18 +11,14 @@ import com.qualcomm.robotcore.hardware.Servo;
 @Config
 public class FlowerIntake {
     private static Servo servo;
-    public static double down =0.3 ;
-    public static double up =0.79 ;
-    public static double LOWERING_TIME_SECONDS = 1;
+    public static double down =0.9 ;
+    public static double up =0.3 ;
+    public static double LOWERING_TIME_SECONDS=1.5;
 
     public void init(HardwareMap hardwareMap ){
         servo = hardwareMap.get(Servo.class, "servoflower");
         servo.scaleRange(0.0, 1.0);
     }
-    public void setPosition(double position) {
-        servo.setPosition(position);
-    }
-
     public void up (){
         servo.setPosition(up);
     }
@@ -31,7 +29,7 @@ public class FlowerIntake {
             servo.setPosition(up);
             return false;
         }
-        public static Action up(){
+            public static Action up(){
             return new Up();
         }
     }
