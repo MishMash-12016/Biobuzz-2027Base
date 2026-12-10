@@ -90,7 +90,7 @@ public class HiveAim {
 
     private boolean hasFreshTags(LLResult data) {
         return data != null && data.isValid() && data.getPipelineIndex() == pipeline
-                && data.getStaleness() <= 100 && data.getFiducialResults() != null;
+                && data.getStaleness() <= 150 && data.getFiducialResults() != null;
     }
 
     private boolean isTip(LLResult data, int startId, int endId) {
@@ -130,14 +130,10 @@ public class HiveAim {
         if (isTip(data, 42, 45)) return LimelightTuning.HiveTarget.BLUE_SCORING;
         return LimelightTuning.HiveTarget.NONE;
     }
-
-    public LimelightTuning.HiveTarget getVisibleHive() {
-        LimelightTuning.HiveTarget detected = getDetectedHive();
-        boolean isRed = LimelightTuning.ALLIANCE == LimelightTuning.Alliance.RED;
-        if (isRed && (detected == LimelightTuning.HiveTarget.RED_AUDIENCE
-                || detected == LimelightTuning.HiveTarget.RED_SCORING)) return detected;
-        if (!isRed && (detected == LimelightTuning.HiveTarget.BLUE_AUDIENCE
-                || detected == LimelightTuning.HiveTarget.BLUE_SCORING)) return detected;
-        return LimelightTuning.HiveTarget.NONE;
+    public double getdis (){
+        HiveAimMath hiveAimMath=new HiveAimMath();
+        return hiveAimMath.getDistances(limelight.getLatestResult());
     }
+
+
 }

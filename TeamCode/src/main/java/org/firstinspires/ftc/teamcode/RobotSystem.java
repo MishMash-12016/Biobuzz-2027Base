@@ -17,7 +17,6 @@ public class RobotSystem {
     public Stopper stopper;
     public Transfer transfer;
     public FlowerIntake flowerIntake;
-    public HiveAim aprilTag;
     public HiveAim hiveAim;
 
     public void init(HardwareMap hardwareMap) {
@@ -44,9 +43,8 @@ public class RobotSystem {
         transfer = new Transfer();
         transfer.init(hardwareMap);
 
-        aprilTag = new HiveAim();
-        aprilTag.init(hardwareMap);
-        hiveAim = aprilTag;
+        hiveAim = new HiveAim();
+        hiveAim.init(hardwareMap);
         flowerIntake= new FlowerIntake();
         flowerIntake.init(hardwareMap);
     }

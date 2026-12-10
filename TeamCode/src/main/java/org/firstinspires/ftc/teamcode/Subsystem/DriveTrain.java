@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.RobotLog;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -40,12 +41,17 @@ public class DriveTrain extends SubsystemBase {
         savedAutoPose = null;
     }
 
-    public static void saveParkingPose(MecanumDrive drive) {
+    public static void saveFinalAutoPose(MecanumDrive drive) {
         PinpointLocalizer pinpoint = (PinpointLocalizer) drive.localizer;
-        pinpoint.update();
-        if (pinpoint.driver.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY) {
-            savePoseFromAuto(pinpoint.getPose());
+        // STOP can interrupt hardware I/O. In that case keep the last valid field pose.
+        if (!Thread.currentThread().isInterrupted()) {
+            try {
+                pinpoint.update();
+            } catch (RuntimeException e) {
+                RobotLog.ww("DriveTrain", e, "Could not read the final Pinpoint pose");
+            }
         }
+        savePoseFromAuto(pinpoint.getLastMeasuredPose());
     }
 
     public static void savePoseFromAuto(Pose2d pose) {

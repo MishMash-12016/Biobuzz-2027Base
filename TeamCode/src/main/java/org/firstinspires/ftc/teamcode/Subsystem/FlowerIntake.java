@@ -13,8 +13,8 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 @Config
 public class FlowerIntake extends SubsystemBase {
     private static Servo servo;
-    public static double down =0.9 ;
-    public static double up =0.3 ;
+    public static double down =0.25 ;
+    public static double up =0.74 ;
     public static double LOWERING_TIME_SECONDS=1.5;
 
     public void init(HardwareMap hardwareMap ){

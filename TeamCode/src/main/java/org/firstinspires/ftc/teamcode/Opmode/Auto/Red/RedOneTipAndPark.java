@@ -132,10 +132,14 @@ public class RedOneTipAndPark extends LinearOpMode {
         Actions.runBlocking(new RaceAction(packet -> !isStopRequested(),
                 robotSystem.shooter.continuousAction(), route));
     } finally {
-        robotSystem.shooter.stop();
-        Intake.stop();
-        robotSystem.transfer.stop();
-        robotSystem.hiveAim.stop();
+        try {
+            robotSystem.shooter.stop();
+            Intake.stop();
+            robotSystem.transfer.stop();
+            robotSystem.hiveAim.stop();
+        } finally {
+            DriveTrain.saveFinalAutoPose(drive);
+        }
     }
   }
 

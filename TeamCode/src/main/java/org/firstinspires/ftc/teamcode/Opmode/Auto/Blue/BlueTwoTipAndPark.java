@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.Opmode.Auto.Blue;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Action;
-import com.acmerobotics.roadrunner.InstantAction;
 import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.RaceAction;
@@ -25,7 +24,7 @@ import org.firstinspires.ftc.teamcode.Subsystem.Intake;
 @Autonomous(group = "AutonomousBlue")
 public class BlueTwoTipAndPark extends LinearOpMode {
 
-    public static double SHOOTER_VELOCITY = 1138;
+    public static double SHOOTER_VELOCITY = 1145;
     public static double INTAKE_TRANSFER_TIME = 2.0 ;
 
     @Override
@@ -84,7 +83,7 @@ public class BlueTwoTipAndPark extends LinearOpMode {
                         .fresh()
                         .splineToSplineHeading(new Pose2d(53, 10, Math.toRadians(360)),Math.toRadians(0));
 
-        Pose2d hiveDownFlowerPose = new Pose2d(57, 28, Math.toRadians(108));
+        Pose2d hiveDownFlowerPose = new Pose2d(57, 28, Math.toRadians(180));
         Pose2d secondShootPose = new Pose2d(50, 10, Math.toRadians(360));
         TrajectoryActionBuilder fromSecondShootToFlower =
                 fromTurnPointToSecondShootPose.endTrajectory()
@@ -188,7 +187,7 @@ public class BlueTwoTipAndPark extends LinearOpMode {
 
                                 ActionFromGardenToHiveCheck,
 
-                                new SleepAction(1),
+                                new SleepAction(1.5),
 
                                 new ConditionalAction(
                                         () -> robotSystem.hiveAim.isTipBlueScoring(),
@@ -225,19 +224,22 @@ public class BlueTwoTipAndPark extends LinearOpMode {
                                                 new SleepAction(1.5),
                                                 ActionFromSecondShootPoseToPark
                                         )
-                                ),
-                                new InstantAction(() -> DriveTrain.saveParkingPose(drive))
+                                )
                         );
 
         try {
             Actions.runBlocking(new RaceAction(packet -> !isStopRequested(),
                     robotSystem.shooter.continuousAction(), route));
         } finally {
-            robotSystem.shooter.stop();
-            Intake.stop();
-            robotSystem.transfer.stop();
-            robotSystem.flowerIntake.up();
-            robotSystem.hiveAim.stop();
+            try {
+                robotSystem.shooter.stop();
+                Intake.stop();
+                robotSystem.transfer.stop();
+                robotSystem.flowerIntake.up();
+                robotSystem.hiveAim.stop();
+            } finally {
+                DriveTrain.saveFinalAutoPose(drive);
+            }
         }
     }
 
