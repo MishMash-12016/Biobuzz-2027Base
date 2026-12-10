@@ -2,17 +2,19 @@ package org.firstinspires.ftc.teamcode.Subsystem;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+
 import com.acmerobotics.roadrunner.MecanumKinematics;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.PoseVelocity2dDual;
 import com.acmerobotics.roadrunner.Time;
 import com.acmerobotics.roadrunner.Vector2d;
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
+
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.drivebase.MecanumDrive;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
@@ -21,10 +23,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
-import org.firstinspires.ftc.teamcode.Opmode.TeleOp.ManualDrive;
 
 public class DriveTrain extends SubsystemBase {
-    private static final MecanumKinematics POWER_KINEMATICS = new MecanumKinematics(1.0);
     public static double lastHeading;
     public static Pose2D savedAutoPose = null;
     public boolean restoredFromAuto = false;
@@ -106,18 +106,7 @@ public class DriveTrain extends SubsystemBase {
     }
 
     public void driveRobotCentric(double strafeRightPower, double driveForwardPower, double turnRightPower) {
-        setDrivePowers(new PoseVelocity2d(new Vector2d(driveForwardPower, -strafeRightPower), -turnRightPower));
-    }
-
-    public void setDrivePowers(PoseVelocity2d powers) {
-        MecanumKinematics.WheelVelocities<Time> wheels = //delete later
-                POWER_KINEMATICS.inverse(PoseVelocity2dDual.constant(powers, 1));
-        double normalization = Math.max(1.0,
-                Math.abs(powers.linearVel.x) + Math.abs(powers.linearVel.y) + Math.abs(powers.angVel));
-        frontLeft.setPower(wheels.leftFront.value() / normalization);
-        backLeft.setPower(wheels.leftBack.value() / normalization);
-        frontRight.setPower(wheels.rightFront.value() / normalization);
-        backRight.setPower(wheels.rightBack.value() / normalization);
+        mecanumDrive.driveRobotCentric(strafeRightPower, driveForwardPower, turnRightPower);
     }
 
     public void fieldOrientedDrive(Gamepad gamepad) {
@@ -127,12 +116,8 @@ public class DriveTrain extends SubsystemBase {
         double turnRightPower = Math.abs(gamepad.right_stick_x) > 0.1 ? gamepad.right_stick_x : 0.0;
 
         double robotHeadingRadians = pinpoint.getPosition().getHeading(AngleUnit.RADIANS);
-        double robotStrafeRightPower = fieldRightPower * Math.cos(-robotHeadingRadians)
-                - fieldForwardPower * Math.sin(-robotHeadingRadians);
-        double robotDriveForwardPower = fieldRightPower * Math.sin(-robotHeadingRadians)
-                + fieldForwardPower * Math.cos(-robotHeadingRadians);
 
-        mecanumDrive.driveRobotCentric(robotStrafeRightPower, robotDriveForwardPower, turnRightPower);
+        mecanumDrive.driveFieldCentric(fieldRightPower, fieldForwardPower, turnRightPower, Math.toDegrees(robotHeadingRadians));
     }
 
 
