@@ -27,13 +27,13 @@ public class Intake extends SubsystemBase {
     public static class Collect implements Action{
 
         @Override
-    public boolean run(@NonNull TelemetryPacket packet) {
-        intake.setPower(1);
-        return false;
-    }
+        public boolean run(@NonNull TelemetryPacket packet) {
+            intake.setPower(1);
+            return false;
+        }
 
         public static Action collect() {
-          return new Collect();
+            return new Collect();
         }
     }
 
