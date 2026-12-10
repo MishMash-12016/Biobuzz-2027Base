@@ -52,6 +52,9 @@ public class Stopper   extends SubsystemBase {
             servo.setPosition(down);
         }
     }
+    public void setPosition(double position) {
+        servo.setPosition(position);
+    }
 
     public static class Down implements Action{
         @Override
