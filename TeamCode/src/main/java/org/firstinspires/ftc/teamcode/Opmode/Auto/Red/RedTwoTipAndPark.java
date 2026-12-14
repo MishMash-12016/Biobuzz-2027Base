@@ -109,7 +109,7 @@ public class RedTwoTipAndPark extends LinearOpMode {
             .endTrajectory()
             .fresh()
             .setTangent(Math.toRadians(200))
-            .splineToLinearHeading(new Pose2d(29, -62, Math.toRadians(270)), Math.toRadians(250));
+            .splineToLinearHeading(new Pose2d(26, -62, Math.toRadians(270)), Math.toRadians(250));
 
     TrajectoryActionBuilder fromCloseFlowerToSecondShootPose =
         fromShootHiveUpToCloseFlower
@@ -197,25 +197,30 @@ public class RedTwoTipAndPark extends LinearOpMode {
                             robotSystem.transfer.transferRunningAction()),
                         FlowerIntake.Down.down(),
                         ActionFromSecondShootPoseToFlower,
-                        new SleepAction(0.5),
+                        new SleepAction(1),
                         FlowerIntake.Up.up(),
                         ActionFromFlowerToSecondPose,
                         robotSystem.stopper.downAction(),
-                        new SleepAction(0.3),
+                        new SleepAction(1),
                         ActionFromSecondShootPoseToPark),
+
                     new SequentialAction(
                         ActionFromCheckHiveToTurnPoint,
-                        FlowerIntake.Down.down(),
-                        robotSystem.stopper.downAction(),
+                            FlowerIntake.Down.down(),
+                            new ParallelAction(
+                                    robotSystem.intake.collectAction(),
+                                    robotSystem.transfer.transferRunningAction()),
+                            robotSystem.stopper.downAction(),
                         new SleepAction(1.5),
-                        new ParallelAction(
-                            robotSystem.intake.collectAction(),
-                            robotSystem.transfer.transferRunningAction()),
-                        ActionFromSecondShootPoseToFlower,
+                            robotSystem.stopper.upAction(),
+
+                            ActionFromSecondShootPoseToFlower,
                         new SleepAction(0.5),
                         FlowerIntake.Up.up(),
                         ActionFromFlowerToSecondPose,
-                        new SleepAction(1.5),
+                            robotSystem.stopper.downAction(),
+
+                            new SleepAction(1.5),
                         ActionFromSecondShootPoseToPark)))));
 
     try {

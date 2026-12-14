@@ -40,7 +40,7 @@ public class MeepMeep {
                               .splineToLinearHeading(new Pose2d(55,-13,Math.toRadians(0)),Math.toRadians(0))
 
                         .setTangent(Math.toRadians(200))
-                        .splineToLinearHeading(new Pose2d(29, -62, Math.toRadians(270)), Math.toRadians(250))
+                        .splineToLinearHeading(new Pose2d(27, -62, Math.toRadians(270)), Math.toRadians(250))
                               .setTangent(Math.toRadians(150))
                               .splineToSplineHeading(new Pose2d(-30, -34, Math.toRadians(180)), Math.toRadians(150))
                               .splineToSplineHeading(new Pose2d(-47, -13, Math.toRadians(180)), Math.toRadians(105))
