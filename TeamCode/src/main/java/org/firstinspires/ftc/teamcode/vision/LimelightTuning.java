@@ -5,7 +5,7 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public final class LimelightTuning {
     // לשנות אם מתחילים באוטונומי / בעמדה אחרת (אחרי אוטונומי נשמר אוטומטית)
-    public static boolean FIELD_CONFIGURED = true;
+    public static boolean FIELD_CONFIGURED = false;
     public static double START_X_METERS = 1.575;
     public static double START_Y_METERS = -0.940;
     public static double START_HEADING_DEG = 0.0;

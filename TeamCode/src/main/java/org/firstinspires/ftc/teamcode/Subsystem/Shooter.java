@@ -1,7 +1,10 @@
 package org.firstinspires.ftc.teamcode.Subsystem;
 
+import static java.lang.Thread.sleep;
+
 import androidx.annotation.NonNull;
 
+import com.acmerobotics.roadrunner.SleepAction;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.util.InterpLUT;
 import com.acmerobotics.dashboard.FtcDashboard;
@@ -127,6 +130,11 @@ public class Shooter  extends SubsystemBase {
         velocityPacket.put("ShooterL velocity (ticks/s)", ShooterL.getVelocity());
         velocityPacket.put("Target velocity (ticks/s)", targetVel);
         Dashboard.sendTelemetryPacket(velocityPacket);
+    }
+
+    public void reverse() {
+        ShooterL.setPower(-1);
+        ShooterR.setPower(-1);
     }
 
     // ==================== Actions (Road Runner) ====================

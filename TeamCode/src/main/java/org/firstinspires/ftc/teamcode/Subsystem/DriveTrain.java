@@ -22,10 +22,11 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 import org.firstinspires.ftc.teamcode.Librarys.MecanumDrive;
 import org.firstinspires.ftc.teamcode.Librarys.PinpointLocalizer;
+import org.firstinspires.ftc.teamcode.RobotSystem;
 
 public class DriveTrain extends SubsystemBase {
     private static final MecanumKinematics POWER_KINEMATICS = new MecanumKinematics(1.0);
-    public static double lastHeading;
+    public static double lastHeading ;
     private static volatile Pose2D savedAutoPose;
     public boolean restoredFromAuto = false;
 
@@ -43,7 +44,6 @@ public class DriveTrain extends SubsystemBase {
 
     public static void saveFinalAutoPose(MecanumDrive drive) {
         PinpointLocalizer pinpoint = (PinpointLocalizer) drive.localizer;
-        // STOP can interrupt hardware I/O. In that case keep the last valid field pose.
         if (!Thread.currentThread().isInterrupted()) {
             try {
                 pinpoint.update();
@@ -60,9 +60,7 @@ public class DriveTrain extends SubsystemBase {
         savedAutoPose = new Pose2D(DistanceUnit.INCH, pose.position.x, pose.position.y,
                 AngleUnit.RADIANS, pose.heading.toDouble());
     }
-
     public void init(HardwareMap hardwareMap) {
-        Dashboard = FtcDashboard.getInstance();
         initDriveMotors(hardwareMap);
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
         if (savedAutoPose != null) {
@@ -105,7 +103,6 @@ public class DriveTrain extends SubsystemBase {
 
     public void configurePinpoint(boolean resetImu) {
         // Odometry pod offsets relative to the tracking center (in millimeters)
-        pinpoint.setOffsets(-84.0, -168.0, DistanceUnit.MM);
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD,
                 GoBildaPinpointDriver.EncoderDirection.REVERSED);
@@ -144,7 +141,7 @@ public class DriveTrain extends SubsystemBase {
         double fieldRightPower = Math.abs(gamepad.left_stick_x) > 0.1 ? gamepad.left_stick_x : 0.0;
         double turnRightPower = Math.abs(gamepad.right_stick_x) > 0.1 ? gamepad.right_stick_x : 0.0;
 
-        double robotHeadingRadians = pinpoint.getPosition().getHeading(AngleUnit.RADIANS);
+        double robotHeadingRadians = pinpoint.getHeading(AngleUnit.RADIANS)-Math.toRadians(90);
         double robotStrafeRightPower = fieldRightPower * Math.cos(-robotHeadingRadians)
                 - fieldForwardPower * Math.sin(-robotHeadingRadians);
         double robotDriveForwardPower = fieldRightPower * Math.sin(-robotHeadingRadians)
@@ -164,7 +161,7 @@ public class DriveTrain extends SubsystemBase {
     }
 
     public void resetHeading(){
-        pinpoint.setHeading(0, AngleUnit.RADIANS);
+        pinpoint.setHeading(Math.toRadians(90), AngleUnit.RADIANS);
     }
 
     public void locationPacket() {

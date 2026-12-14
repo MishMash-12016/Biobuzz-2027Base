@@ -1,29 +1,26 @@
 package org.firstinspires.ftc.teamcode.Opmode.TeleOp;
 
-import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.PwmControl;
-import com.qualcomm.robotcore.hardware.Servo;
+
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.RobotSystem;
-import org.firstinspires.ftc.teamcode.Subsystem.DriveTrain;
 import org.firstinspires.ftc.teamcode.Subsystem.Intake;
-import org.firstinspires.ftc.teamcode.Subsystem.Shooter;
-import org.firstinspires.ftc.teamcode.Subsystem.Stopper;
 import org.firstinspires.ftc.teamcode.Subsystem.Transfer;
 import org.firstinspires.ftc.teamcode.vision.HiveAim;
 import org.firstinspires.ftc.teamcode.vision.LimelightTuning;
 
-@TeleOp(name = "TeleopRed", group = "A_Competition")
+@TeleOp
+(name = "TeleopRed", group = "A_Competition")
 public class TeleopRed extends LinearOpMode {
+
+
     @Override
     public void runOpMode() {
         for (LynxModule module : hardwareMap.getAll(LynxModule.class)) {
@@ -49,7 +46,7 @@ public class TeleopRed extends LinearOpMode {
                 xWasDown = xDown;
                 if (!aiming) {
                     robotSystem.driveTrain.fieldOrientedDrive(gamepad1);
-                    if (gamepad1.options && !LimelightTuning.FIELD_CONFIGURED && !robotSystem.driveTrain.restoredFromAuto) {
+                    if (gamepad1.options) {
                         robotSystem.driveTrain.resetHeading();
                     }
                 }
@@ -58,7 +55,7 @@ public class TeleopRed extends LinearOpMode {
                 if (gamepad1.right_bumper) {
                     robotSystem.intake.collect();
                     robotSystem.transfer.TransferRunning();
-                } else if (gamepad1.left_bumper) {
+                } else if (gamepad2.right_bumper) {
                     robotSystem.intake.eject();
                     robotSystem.transfer.eject();
                 } else {
@@ -66,30 +63,32 @@ public class TeleopRed extends LinearOpMode {
                     robotSystem.transfer.stop();
                 }
 
+
                 // Shooter
                 if (gamepad1.right_trigger_pressed) {
-                    robotSystem.shooter.targetVel = 1140;
+                    robotSystem.shooter.spin(1145);
                 }
+
                 if (gamepad1.left_trigger_pressed) {
-                    robotSystem.shooter.targetVel = 0;
+                    robotSystem.shooter.spin(0);
                 }
-                robotSystem.shooter.spin(robotSystem.shooter.targetVel);
+
+
+                // Gamepad 2
+
+                //Shooter reverse
+                if (gamepad2.dpad_left){
+                    robotSystem.shooter.reverse();
+                    sleep(2000);
+                    robotSystem.shooter.stop();
+                }
 
                 // Stopper
-                if (gamepad1.dpad_up) {
+                if (gamepad2.left_bumper) {
+                    robotSystem.stopper.down();
+                    }else {
                     robotSystem.stopper.up();
                 }
-                if (gamepad1.dpad_down) {
-                    robotSystem.stopper.down();
-                }
-                //flowerintake
-                if (gamepad1.dpad_up) {
-                    robotSystem.flowerIntake.up();
-                }
-                if (gamepad1.dpad_down) {
-                    robotSystem.flowerIntake.down();
-                }
-
 
 
                 robotSystem.shooter.printVelocity();
@@ -98,7 +97,8 @@ public class TeleopRed extends LinearOpMode {
                 telemetry.addData("Pose (m, deg)", "%.2f, %.2f, %.1f",
                         pose.getX(DistanceUnit.METER), pose.getY(DistanceUnit.METER),
                         pose.getHeading(AngleUnit.DEGREES));
-                telemetry.addData("Aiming (x/cross)", "%s (%s/%s)", aiming, gamepad1.x, gamepad1.cross);
+                telemetry.addData("isup",robotSystem.stopper.isIsup());
+
                 telemetry.update();
             }
         } finally {
@@ -106,8 +106,9 @@ public class TeleopRed extends LinearOpMode {
             robotSystem.shooter.stop();
             Intake.stop();
             robotSystem.intake.stop();
-            hiveAim.stop();
+            robotSystem.hiveAim.stop();
         }
-    }
-}
+}}
+
+
 

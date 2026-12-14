@@ -26,7 +26,7 @@ public class Intake  extends SubsystemBase {
 
         @Override
     public boolean run(@NonNull TelemetryPacket packet) {
-        intake.setPower(1);
+        intake.setPower(0.6);
         return false;
     }
 
@@ -36,7 +36,7 @@ public class Intake  extends SubsystemBase {
     }
 
     public static void eject(){
-        intake.setPower(-1);
+        intake.setPower(-0.6);
     }
 
     public static class Eject implements Action{

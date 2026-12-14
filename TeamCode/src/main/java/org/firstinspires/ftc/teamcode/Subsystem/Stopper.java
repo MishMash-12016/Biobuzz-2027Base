@@ -14,8 +14,10 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 public class Stopper   extends SubsystemBase {
     private static Servo servo;
     private FtcDashboard Dashboard;
-    public static double down = 0.6;
-    public static double up = 0.9;
+    public static double down = 0.397;
+    public static double up = 0.578;
+    public static boolean isup =true;
+
 
     public void init(HardwareMap hardwareMap ){
         Dashboard = FtcDashboard.getInstance();
@@ -25,9 +27,10 @@ public class Stopper   extends SubsystemBase {
         }
     }
 
-    public void up (){
+    public static void up (){
         if (servo != null) {
             servo.setPosition(up);
+            isup=true;
         }
     }
 
@@ -37,21 +40,25 @@ public class Stopper   extends SubsystemBase {
     public static class Up implements Action{
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            if (servo != null) {
-                servo.setPosition(up);
-            }
+            up();
             return false;
         }
-        public static Action up(){
+        public static Action upAction(){
             return new Up();
         }
     }
 
-    public void down(){
+    public static void down(){
         if (servo != null) {
             servo.setPosition(down);
+            isup=false;
         }
     }
+
+    public boolean isIsup() {
+        return isup;
+    }
+
     public void setPosition(double position) {
         servo.setPosition(position);
     }
@@ -59,12 +66,10 @@ public class Stopper   extends SubsystemBase {
     public static class Down implements Action{
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            if (servo != null) {
-                servo.setPosition(down);
-            }
+            down();
             return false;
         }
-        public static Action down(){
+        public static Action downAction(){
             return new Down();
         }
     }

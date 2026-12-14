@@ -33,6 +33,7 @@ public class TeleopBlue extends LinearOpMode {
             }
             waitForStart();
             boolean xWasDown = gamepad1.x;
+
             while (opModeIsActive()) {
                 boolean xDown = gamepad1.x;
                 boolean driverOverride = Math.abs(gamepad1.left_stick_x) > 0.15
@@ -50,12 +51,18 @@ public class TeleopBlue extends LinearOpMode {
                 if (gamepad1.right_bumper) {
                     robotSystem.intake.collect();
                     robotSystem.transfer.TransferRunning();
-                } else if (gamepad1.left_bumper) {
+                } else if (gamepad2.left_bumper) {
                     robotSystem.intake.eject();
                     robotSystem.transfer.eject();
                 } else {
                     robotSystem.intake.stop();
                     robotSystem.transfer.stop();
+                }
+                if (gamepad2.dpad_down){
+                    robotSystem.flowerIntake.down();
+                }
+                if (gamepad2.dpad_up){
+                    robotSystem.flowerIntake.up();
                 }
 
                 // Shooter
@@ -64,24 +71,19 @@ public class TeleopBlue extends LinearOpMode {
                 }
                 if (gamepad1.left_trigger_pressed) {
                     robotSystem.shooter.targetVel = 0;
-                }
-                robotSystem.shooter.spin(robotSystem.shooter.targetVel);
-
-                // Stopper
-                if (gamepad1.dpad_up) {
                     robotSystem.stopper.up();
                 }
-                if (gamepad1.dpad_down) {
-                    robotSystem.stopper.down();
-                }
-                //flowerintake
-                if (gamepad1.dpad_left) {
-                    robotSystem.flowerIntake.up();
-                }
-                if (gamepad1.dpad_right) {
-                    robotSystem.flowerIntake.down();
+                robotSystem.shooter.spin(robotSystem.shooter.targetVel);
+                if (gamepad2.a){
+                    robotSystem.shooter.reverse();
+                    sleep(1000);
+                    robotSystem.shooter.stop();
                 }
 
+                // Stopper
+                if (gamepad2.b){
+                    robotSystem.stopper.down();
+                }else {robotSystem.stopper.up();}
 
 
                 robotSystem.shooter.printVelocity();

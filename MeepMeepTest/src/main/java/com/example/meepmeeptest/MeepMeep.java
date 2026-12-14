@@ -21,24 +21,36 @@ public class MeepMeep {
             .setConstraints(50, 50, 50, 50, 17.5)
             .followTrajectorySequence(drive -> {
                 return drive
-                    .trajectorySequenceBuilder(new Pose2d(62, -13, Math.toRadians(0)))
+                        .trajectorySequenceBuilder(new Pose2d(62, -13, Math.toRadians(0)))
+                        .setTangent(Math.toRadians(180))
+                        .splineToLinearHeading( new Pose2d(59, -13, Math.toRadians(0)),Math.toRadians(180))
 
-                              .setTangent(Math.toRadians(180))
-                              .splineToLinearHeading(new Pose2d(57,-13,Math.toRadians(0)),Math.toRadians(180))
 
                               .setTangent(Math.toRadians(250))
-                              .splineToLinearHeading(new Pose2d(61, -60.5, Math.toRadians(0)), Math.toRadians(0))
-                        .setTangent(Math.toRadians(180))
-                        .splineToLinearHeading(new Pose2d(43,-28,Math.toRadians(0)),Math.toRadians(180))
+                              .splineToLinearHeading(new Pose2d(68, -59, Math.toRadians(0)), Math.toRadians(0))
+                              .setTangent(Math.toRadians(180))
+                              .splineToLinearHeading(new Pose2d(55,-59,Math.toRadians(0)),Math.toRadians(180))
 
-                      .setTangent(Math.toRadians(180))
-                      .splineToLinearHeading(new Pose2d(23,-41,Math.toRadians(0)),Math.toRadians(180))
+                              .setTangent(Math.toRadians(0))
+                              .splineToLinearHeading(new Pose2d(68,-59,Math.toRadians(0)),Math.toRadians(180))
 
-                      .splineToSplineHeading(new Pose2d(-24, -42, Math.toRadians(0)),Math.toRadians(180))
 
-                              .splineToSplineHeading(new Pose2d(-50, -14, Math.toRadians(180)),Math.toRadians(180))
 
-            .build();
+                              .setTangent(Math.toRadians(180))
+                              .splineToLinearHeading(new Pose2d(55,-13,Math.toRadians(0)),Math.toRadians(0))
+
+                        .setTangent(Math.toRadians(200))
+                        .splineToLinearHeading(new Pose2d(29, -62, Math.toRadians(270)), Math.toRadians(250))
+                              .setTangent(Math.toRadians(150))
+                              .splineToSplineHeading(new Pose2d(-30, -34, Math.toRadians(180)), Math.toRadians(150))
+                              .splineToSplineHeading(new Pose2d(-47, -13, Math.toRadians(180)), Math.toRadians(105))
+
+
+
+
+
+
+                        .build();
 
             });
     //   .setTangent(Math.toRadians(180))
