@@ -55,7 +55,7 @@ public class TeleopRed extends LinearOpMode {
                 if (gamepad1.right_bumper) {
                     robotSystem.intake.collect();
                     robotSystem.transfer.TransferRunning();
-                } else if (gamepad2.right_bumper) {
+                } else if (gamepad1.left_bumper) {
                     robotSystem.intake.eject();
                     robotSystem.transfer.eject();
                 } else {
@@ -65,12 +65,14 @@ public class TeleopRed extends LinearOpMode {
 
 
                 // Shooter
+
+                robotSystem.shooter.spin(robotSystem.shooter.targetVel);
                 if (gamepad1.right_trigger_pressed) {
-                    robotSystem.shooter.spin(1145);
+                    robotSystem.shooter.targetVel = 1145;
                 }
 
-                if (gamepad1.left_trigger_pressed) {
-                    robotSystem.shooter.spin(0);
+                else if (gamepad1.left_trigger_pressed) {
+                    robotSystem.shooter.targetVel = 0;
                 }
 
 
@@ -91,13 +93,13 @@ public class TeleopRed extends LinearOpMode {
                 }
 
 
+
                 robotSystem.shooter.printVelocity();
                 Pose2D pose = robotSystem.driveTrain.getPosition();
                 telemetry.addData("Pinpoint", robotSystem.driveTrain.pinpoint.getDeviceStatus());
-                telemetry.addData("Pose (m, deg)", "%.2f, %.2f, %.1f",
-                        pose.getX(DistanceUnit.METER), pose.getY(DistanceUnit.METER),
-                        pose.getHeading(AngleUnit.DEGREES));
+                telemetry.addData("Pose (m, deg)", "%.2f, %.2f, %.1f", pose.getX(DistanceUnit.METER), pose.getY(DistanceUnit.METER), pose.getHeading(AngleUnit.DEGREES));
                 telemetry.addData("isup",robotSystem.stopper.isIsup());
+                telemetry.addData("vel",robotSystem.shooter.getcorentspeed());
 
                 telemetry.update();
             }

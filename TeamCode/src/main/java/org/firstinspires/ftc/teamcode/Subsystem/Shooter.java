@@ -4,7 +4,6 @@ import static java.lang.Thread.sleep;
 
 import androidx.annotation.NonNull;
 
-import com.acmerobotics.roadrunner.SleepAction;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.util.InterpLUT;
 import com.acmerobotics.dashboard.FtcDashboard;
@@ -25,7 +24,7 @@ public class Shooter  extends SubsystemBase {
     private DcMotorEx ShooterR;
     //1165
     public double targetVel;
-    public static double OP_MODE_TARGET_VEL = 1140;
+    public static double OP_MODE_TARGET_VEL = 1145;
     private VoltageSensor voltageSensor;
 
     private PIDFController pidController;
@@ -101,7 +100,6 @@ public class Shooter  extends SubsystemBase {
         applyPIDF(vel);
     }
     public boolean getToVel(double vel) {
-        applyPIDF(vel);
         while (true){
             if (ShooterL.getVelocity() >= vel-50){
                 return true;
@@ -137,6 +135,9 @@ public class Shooter  extends SubsystemBase {
         ShooterR.setPower(-1);
     }
 
+    public double getcorentspeed() {
+        return ShooterL.getVelocity();
+    }
     // ==================== Actions (Road Runner) ====================
 
     public class SpinAction implements Action {
