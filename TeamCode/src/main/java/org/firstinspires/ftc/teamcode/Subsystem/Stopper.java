@@ -14,8 +14,8 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 public class Stopper   extends SubsystemBase {
     private static Servo servo;
     private FtcDashboard Dashboard;
-    public static double down = 0.397;
-    public static double up = 0.578;
+    public static double down = 0.4;
+    public static double up = 0.5;
     public static boolean isup =true;
 
 

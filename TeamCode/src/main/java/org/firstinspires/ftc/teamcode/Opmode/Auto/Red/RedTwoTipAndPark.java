@@ -24,7 +24,7 @@ import org.firstinspires.ftc.teamcode.Subsystem.Intake;
 @Autonomous(group = "AutonomousRed")
 public class RedTwoTipAndPark extends LinearOpMode {
 
-  public static double SHOOTER_VELOCITY = 1145;
+  public static double SHOOTER_VELOCITY = 1110;
   public static double INTAKE_TRANSFER_TIME = 2.0;
 
   @Override

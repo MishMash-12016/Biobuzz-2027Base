@@ -68,7 +68,7 @@ public class TeleopRed extends LinearOpMode {
 
                 robotSystem.shooter.spin(robotSystem.shooter.targetVel);
                 if (gamepad1.right_trigger_pressed) {
-                    robotSystem.shooter.targetVel = 1145;
+                    robotSystem.shooter.targetVel = 1110;
                 }
 
                 else if (gamepad1.left_trigger_pressed) {
@@ -92,7 +92,13 @@ public class TeleopRed extends LinearOpMode {
                     robotSystem.stopper.up();
                 }
 
-
+                //Flower
+                if (gamepad2.a){
+                    robotSystem.flowerIntake.down();
+                }
+                if (gamepad2.b){
+                    robotSystem.flowerIntake.up();
+                }
 
                 robotSystem.shooter.printVelocity();
                 Pose2D pose = robotSystem.driveTrain.getPosition();
