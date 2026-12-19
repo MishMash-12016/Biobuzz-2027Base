@@ -34,7 +34,7 @@ public class DriveTrain extends SubsystemBase {
     private DcMotor frontRight;
     private DcMotor backLeft;
     private DcMotor backRight;
-    public GoBildaPinpointDriver pinpoint;
+    public static GoBildaPinpointDriver pinpoint;
 
     private FtcDashboard Dashboard;
 

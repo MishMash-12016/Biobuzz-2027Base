@@ -41,7 +41,7 @@ public class HiveAim {
         hasFieldReference = drive.restoredFromAuto;
         init(hardwareMap);
         odometry = new LimelightOdometry(drive.pinpoint,
-                heading -> limelight != null && limelight.updateRobotOrientation(heading-90), drive.restoredFromAuto);
+                heading -> limelight != null && limelight.updateRobotOrientation(heading), drive.restoredFromAuto);
     }
 
     public boolean updateAim(boolean aimPressed, boolean driverOverride) {

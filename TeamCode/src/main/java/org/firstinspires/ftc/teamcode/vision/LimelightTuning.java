@@ -1,14 +1,19 @@
 package org.firstinspires.ftc.teamcode.vision;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.Subsystem.DriveTrain;
 
 @Config
 public final class LimelightTuning {
     // לשנות אם מתחילים באוטונומי / בעמדה אחרת (אחרי אוטונומי נשמר אוטומטית)
-    public static boolean FIELD_CONFIGURED = false;
-    public static double START_X_METERS = 1.575;
-    public static double START_Y_METERS = -0.940;
-    public static double START_HEADING_DEG = 0.0;
+    public static boolean FIELD_CONFIGURED = true;
+    public static double START_X_METERS = DriveTrain.pinpoint.getPosX(DistanceUnit.METER) ;
+    public static double START_Y_METERS = DriveTrain.pinpoint.getPosY(DistanceUnit.METER) ;
+    public static double START_HEADING_DEG = DriveTrain.pinpoint.getHeading(AngleUnit.DEGREES);
 
     public static int APRIL_TAG_PIPELINE = 0;
     public static boolean ENABLE_MEGATAG2 = true;
