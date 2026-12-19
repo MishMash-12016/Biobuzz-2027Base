@@ -25,6 +25,7 @@ public class TeleopBlue extends LinearOpMode {
         }
         RobotSystem robotSystem=new RobotSystem();
         robotSystem.initTele(hardwareMap);
+        robotSystem.flowerIntake.up();
 
         try {
             robotSystem.hiveAim.init(hardwareMap, robotSystem.driveTrain, LimelightTuning.Alliance.BLUE);

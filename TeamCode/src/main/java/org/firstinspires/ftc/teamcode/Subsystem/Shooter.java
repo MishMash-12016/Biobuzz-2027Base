@@ -33,7 +33,7 @@ public class Shooter  extends SubsystemBase {
 
     // Tunable via FTC Dashboard (must be public static double primitive)
     public static double IdealVoltage = 11.5;
-    public static double KP = 0.04;
+    public static double KP = 0.065;
     public static double KI = 0;
     public static double KD = 0;
     public static double KF = 0.0007570;

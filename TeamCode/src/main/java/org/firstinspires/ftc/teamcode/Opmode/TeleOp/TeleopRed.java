@@ -29,28 +29,29 @@ public class TeleopRed extends LinearOpMode {
 
         RobotSystem robotSystem=new RobotSystem();
         robotSystem.initTele(hardwareMap);
-
-        HiveAim hiveAim = new HiveAim();
+        robotSystem.flowerIntake.up();
         try {
-           hiveAim.init(hardwareMap, robotSystem.driveTrain, LimelightTuning.Alliance.RED);
+            robotSystem.hiveAim.init(hardwareMap, robotSystem.driveTrain, LimelightTuning.Alliance.RED);
             while (opModeInInit()) {
                 sleep(20);
             }
-           robotSystem.flowerIntake.up();
             waitForStart();
             boolean xWasDown = gamepad1.x;
-            while (opModeIsActive())
-            {boolean xDown =gamepad1.x;boolean driverOverride = Math.abs(gamepad1.left_stick_x) > 0.15
-                || Math.abs(gamepad1.left_stick_y) > 0.15 || Math.abs(gamepad1.right_stick_x) > 0.15;
-                boolean aiming = hiveAim.updateAim(xDown && !xWasDown, driverOverride);
-             xWasDown = xDown;
+
+            while (opModeIsActive()) {
+                boolean xDown = gamepad1.x;
+                boolean driverOverride = Math.abs(gamepad1.left_stick_x) > 0.15
+                        || Math.abs(gamepad1.left_stick_y) > 0.15 || Math.abs(gamepad1.right_stick_x) > 0.15;
+                boolean aiming = robotSystem.hiveAim.updateAim(xDown && !xWasDown, driverOverride);
+                xWasDown = xDown;
                 if (!aiming){
                     robotSystem.driveTrain.fieldOrientedDrive(gamepad1);
                 }
-                    if (gamepad1.options) {
-                        robotSystem.driveTrain.resetHeading();
 
-                  }
+                if (gamepad1.options) {
+                    robotSystem.driveTrain.resetHeading();
+
+                }
 
                 // Intake + Transfer
                 if (gamepad1.right_bumper) {
@@ -89,7 +90,7 @@ public class TeleopRed extends LinearOpMode {
                 // Stopper
                 if (gamepad2.left_bumper) {
                     robotSystem.stopper.down();
-                    }else {
+                }else {
                     robotSystem.stopper.up();
                 }
 
@@ -117,7 +118,6 @@ public class TeleopRed extends LinearOpMode {
             robotSystem.intake.stop();
             robotSystem.hiveAim.stop();
         }
-}}
-
+    }}
 
 
