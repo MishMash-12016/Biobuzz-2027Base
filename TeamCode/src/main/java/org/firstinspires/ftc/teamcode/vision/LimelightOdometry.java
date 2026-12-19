@@ -88,7 +88,8 @@ public final class LimelightOdometry {
         if (!Double.isFinite(position.x) || !Double.isFinite(position.y) || !Double.isFinite(yaw)
                 || (position.x == 0.0 && position.y == 0.0 && position.z == 0.0)) return false;
 
-        pinpoint.setPosition(new Pose2D(DistanceUnit.METER, position.x, position.y, AngleUnit.DEGREES, yaw));
+        pinpoint.setPosX(position.x,DistanceUnit.METER);
+        pinpoint.setPosY(position.y,DistanceUnit.METER);
         initialized = true;
         lastFrame = frame.getTimestamp();
         lastYawSentNanos = Long.MIN_VALUE;
@@ -130,8 +131,6 @@ public final class LimelightOdometry {
         if (lastVisionUpdate != Long.MIN_VALUE
                 && now - lastVisionUpdate < CORRECTION_INTERVAL_NANOS) return;
         lastVisionUpdate = now;
-
-        sendYawAsync(heading, now);
 
         long yawNanos = lastYawSentNanos;
         double yawDeg = lastYawSentDeg;

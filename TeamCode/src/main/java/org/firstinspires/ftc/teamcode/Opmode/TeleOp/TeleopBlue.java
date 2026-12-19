@@ -40,59 +40,68 @@ public class TeleopBlue extends LinearOpMode {
                         || Math.abs(gamepad1.left_stick_y) > 0.15 || Math.abs(gamepad1.right_stick_x) > 0.15;
                 boolean aiming = robotSystem.hiveAim.updateAim(xDown && !xWasDown, driverOverride);
                 xWasDown = xDown;
+                if (gamepad1.options) {
+                    robotSystem.driveTrain.resetHeading();
 
-                    if (gamepad1.options) {
-                        robotSystem.driveTrain.resetHeading();
-                    }
-
+                }
                 robotSystem.driveTrain.fieldOrientedDrive(gamepad1);
 
                 // Intake + Transfer
                 if (gamepad1.right_bumper) {
                     robotSystem.intake.collect();
                     robotSystem.transfer.TransferRunning();
-                } else if (gamepad2.left_bumper) {
+                } else if (gamepad1.left_bumper) {
                     robotSystem.intake.eject();
                     robotSystem.transfer.eject();
                 } else {
                     robotSystem.intake.stop();
                     robotSystem.transfer.stop();
                 }
-                if (gamepad2.dpad_down){
-                    robotSystem.flowerIntake.down();
-                }
-                if (gamepad2.dpad_up){
-                    robotSystem.flowerIntake.up();
-                }
+
 
                 // Shooter
+
+                robotSystem.shooter.spin(robotSystem.shooter.targetVel);
                 if (gamepad1.right_trigger_pressed) {
                     robotSystem.shooter.targetVel = 1680;
                 }
-                if (gamepad1.left_trigger_pressed) {
+
+                else if (gamepad1.left_trigger_pressed) {
                     robotSystem.shooter.targetVel = 0;
-                    robotSystem.stopper.up();
                 }
-                robotSystem.shooter.spin(robotSystem.shooter.targetVel);
-                if (gamepad2.a){
+
+
+                // Gamepad 2
+
+                //Shooter reverse
+                if (gamepad2.dpad_left){
                     robotSystem.shooter.reverse();
-                    sleep(1000);
+                    sleep(2000);
                     robotSystem.shooter.stop();
                 }
 
                 // Stopper
-                if (gamepad2.b){
+                if (gamepad2.left_bumper) {
                     robotSystem.stopper.down();
-                }else {robotSystem.stopper.up();}
+                }else {
+                    robotSystem.stopper.up();
+                }
 
+                //Flower
+                if (gamepad2.a){
+                    robotSystem.flowerIntake.down();
+                }
+                if (gamepad2.b){
+                    robotSystem.flowerIntake.up();
+                }
 
                 robotSystem.shooter.printVelocity();
                 Pose2D pose = robotSystem.driveTrain.getPosition();
                 telemetry.addData("Pinpoint", robotSystem.driveTrain.pinpoint.getDeviceStatus());
-                telemetry.addData("Pose (m, deg)", "%.2f, %.2f, %.1f",
-                        pose.getX(DistanceUnit.METER), pose.getY(DistanceUnit.METER),
-                        pose.getHeading(AngleUnit.DEGREES));
-                telemetry.addData("Aiming (x/cross)", "%s (%s/%s)", aiming, gamepad1.x, gamepad1.cross);
+                telemetry.addData("Pose (m, deg)", "%.2f, %.2f, %.1f", pose.getX(DistanceUnit.METER), pose.getY(DistanceUnit.METER), pose.getHeading(AngleUnit.DEGREES));
+                telemetry.addData("isup",robotSystem.stopper.isIsup());
+                telemetry.addData("vel",robotSystem.shooter.getcorentspeed());
+
                 telemetry.update();
             }
         } finally {
@@ -102,6 +111,4 @@ public class TeleopBlue extends LinearOpMode {
             robotSystem.intake.stop();
             robotSystem.hiveAim.stop();
         }
-    }
-}
-
+    }}

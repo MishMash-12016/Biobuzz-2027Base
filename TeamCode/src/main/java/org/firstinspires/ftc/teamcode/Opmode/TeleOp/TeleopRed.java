@@ -32,19 +32,18 @@ public class TeleopRed extends LinearOpMode {
 
         HiveAim hiveAim = new HiveAim();
         try {
-            hiveAim.init(hardwareMap, robotSystem.driveTrain, LimelightTuning.Alliance.RED);
+           hiveAim.init(hardwareMap, robotSystem.driveTrain, LimelightTuning.Alliance.RED);
             while (opModeInInit()) {
                 sleep(20);
             }
-            robotSystem.flowerIntake.up();
+           robotSystem.flowerIntake.up();
             waitForStart();
             boolean xWasDown = gamepad1.x;
-            while (opModeIsActive()) {
-                boolean xDown = gamepad1.x;
-                boolean driverOverride = Math.abs(gamepad1.left_stick_x) > 0.15
-                        || Math.abs(gamepad1.left_stick_y) > 0.15 || Math.abs(gamepad1.right_stick_x) > 0.15;
+            while (opModeIsActive())
+            {boolean xDown =gamepad1.x;boolean driverOverride = Math.abs(gamepad1.left_stick_x) > 0.15
+                || Math.abs(gamepad1.left_stick_y) > 0.15 || Math.abs(gamepad1.right_stick_x) > 0.15;
                 boolean aiming = hiveAim.updateAim(xDown && !xWasDown, driverOverride);
-                xWasDown = xDown;
+             xWasDown = xDown;
                     if (gamepad1.options) {
                         robotSystem.driveTrain.resetHeading();
 

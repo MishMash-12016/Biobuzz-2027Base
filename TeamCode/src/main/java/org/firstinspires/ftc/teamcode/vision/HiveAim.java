@@ -41,13 +41,12 @@ public class HiveAim {
         hasFieldReference = drive.restoredFromAuto;
         init(hardwareMap);
         odometry = new LimelightOdometry(drive.pinpoint,
-                heading -> limelight != null && limelight.updateRobotOrientation(heading), drive.restoredFromAuto);
+                heading -> limelight != null && limelight.updateRobotOrientation(heading-90), drive.restoredFromAuto);
     }
 
     public boolean updateAim(boolean aimPressed, boolean driverOverride) {
         boolean connected = limelight != null && limelight.isConnected();
         LLResult frame = connected ? limelight.getLatestResult() : null;
-        odometry.updateHeading(pipeline, frame, connected);
         HiveTarget visible = alliance == Alliance.RED ? getVisibleRedHive(frame) : getVisibleBlueHive(frame);
         if (!aiming && visible != HiveTarget.NONE) target = visible;
         if (((!hasFieldReference && !aiming) || aimPressed) && odometry.syncFieldPoseFromTags(pipeline, frame)) {
