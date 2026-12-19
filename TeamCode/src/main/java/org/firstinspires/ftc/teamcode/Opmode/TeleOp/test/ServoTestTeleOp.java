@@ -1,11 +1,14 @@
 package org.firstinspires.ftc.teamcode.Opmode.TeleOp.test;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.Subsystem.FlowerIntake;
 import org.firstinspires.ftc.teamcode.Subsystem.Stopper;
+@Disabled
 
 @TeleOp(name = "Servo Calibration Test", group = "Test")
 public class ServoTestTeleOp extends LinearOpMode {
@@ -13,7 +16,7 @@ public class ServoTestTeleOp extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        Stopper stopper = new Stopper();
+        FlowerIntake stopper = new FlowerIntake();
         stopper.init(hardwareMap);
 
         telemetry.addLine("Stopper (stopper) | Gamepad 1");

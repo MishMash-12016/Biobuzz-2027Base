@@ -14,7 +14,8 @@ public class Intake  extends SubsystemBase {
 
     public void init(HardwareMap hardwareMap ){
         intake = hardwareMap.get(DcMotor.class, "intake");
-        intake.setDirection(DcMotorSimple.Direction.FORWARD);
+
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
     }
 
 

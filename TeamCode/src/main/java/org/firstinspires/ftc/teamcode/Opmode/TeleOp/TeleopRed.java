@@ -36,6 +36,7 @@ public class TeleopRed extends LinearOpMode {
             while (opModeInInit()) {
                 sleep(20);
             }
+            robotSystem.flowerIntake.up();
             waitForStart();
             boolean xWasDown = gamepad1.x;
             while (opModeIsActive()) {
@@ -44,12 +45,11 @@ public class TeleopRed extends LinearOpMode {
                         || Math.abs(gamepad1.left_stick_y) > 0.15 || Math.abs(gamepad1.right_stick_x) > 0.15;
                 boolean aiming = hiveAim.updateAim(xDown && !xWasDown, driverOverride);
                 xWasDown = xDown;
-                if (!aiming) {
-                    robotSystem.driveTrain.fieldOrientedDrive(gamepad1);
                     if (gamepad1.options) {
                         robotSystem.driveTrain.resetHeading();
-                    }
-                }
+
+                  }
+                robotSystem.driveTrain.fieldOrientedDrive(gamepad1);
 
                 // Intake + Transfer
                 if (gamepad1.right_bumper) {
@@ -68,7 +68,7 @@ public class TeleopRed extends LinearOpMode {
 
                 robotSystem.shooter.spin(robotSystem.shooter.targetVel);
                 if (gamepad1.right_trigger_pressed) {
-                    robotSystem.shooter.targetVel = 1110;
+                    robotSystem.shooter.targetVel = 1680;
                 }
 
                 else if (gamepad1.left_trigger_pressed) {

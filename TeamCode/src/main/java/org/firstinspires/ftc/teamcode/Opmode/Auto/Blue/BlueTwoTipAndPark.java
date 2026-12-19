@@ -159,7 +159,6 @@ public class BlueTwoTipAndPark extends LinearOpMode {
                                 ActionFromStartToScore,
 
                                 // 3. wait until shooter gets to target velocity
-                                robotSystem.shooter.waitForVelocityAction(SHOOTER_VELOCITY),
 
                                 // 4. stopper down
                                 robotSystem.stopper.downAction(),

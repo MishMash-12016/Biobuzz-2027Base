@@ -13,8 +13,8 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 @Config
 public class FlowerIntake extends SubsystemBase {
     private static Servo servo;
-    public static double down =0.35;
-    public static double up =0.55;
+    public static double down =0.3;
+    public static double up =0.85;
     public static double LOWERING_TIME_SECONDS=1.5;
 
     public void init(HardwareMap hardwareMap ){
@@ -24,6 +24,7 @@ public class FlowerIntake extends SubsystemBase {
     public void up (){
         servo.setPosition(up);
     }
+
 
     public static class Up implements Action {
         @Override
@@ -49,6 +50,9 @@ public class FlowerIntake extends SubsystemBase {
         public static Action down(){
             return new Down();
         }
+    }
+    public void setPosition(double position) {
+        servo.setPosition(position);
     }
 
     public void PosePacket(){

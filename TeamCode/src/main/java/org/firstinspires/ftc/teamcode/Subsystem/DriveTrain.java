@@ -123,6 +123,9 @@ public class DriveTrain extends SubsystemBase {
     public void driveRobotCentric(double strafeRightPower, double driveForwardPower, double turnRightPower) {
         setDrivePowers(new PoseVelocity2d(new Vector2d(driveForwardPower, -strafeRightPower), -turnRightPower));
     }
+    public void driveRobotCentricslow(double strafeRightPower, double driveForwardPower, double turnRightPower) {
+        setslowDrivePowers(new PoseVelocity2d(new Vector2d(driveForwardPower, -strafeRightPower), -turnRightPower));
+    }
 
     public void setDrivePowers(PoseVelocity2d powers) {
         MecanumKinematics.WheelVelocities<Time> wheels =
@@ -169,5 +172,15 @@ public class DriveTrain extends SubsystemBase {
         TelemetryPacket locationPacket = new TelemetryPacket();
         locationPacket.put("Field Location", pinpoint.getPosition());
         Dashboard.sendTelemetryPacket(locationPacket);
+    }
+    public void setslowDrivePowers(PoseVelocity2d powers) {
+        MecanumKinematics.WheelVelocities<Time> wheels =
+                POWER_KINEMATICS.inverse(PoseVelocity2dDual.constant(powers, 1));
+        double normalization = Math.max(1.0,
+                Math.abs(powers.linearVel.x) + Math.abs(powers.linearVel.y) + Math.abs(powers.angVel));
+        frontLeft.setPower(wheels.leftFront.value() / normalization/3);
+        backLeft.setPower(wheels.leftBack.value() / normalization/3);
+        frontRight.setPower(wheels.rightFront.value() / normalization/3);
+        backRight.setPower(wheels.rightBack.value() / normalization/3);
     }
 }

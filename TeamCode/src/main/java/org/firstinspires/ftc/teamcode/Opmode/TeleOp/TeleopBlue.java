@@ -40,11 +40,11 @@ public class TeleopBlue extends LinearOpMode {
                         || Math.abs(gamepad1.left_stick_y) > 0.15 || Math.abs(gamepad1.right_stick_x) > 0.15;
                 boolean aiming = robotSystem.hiveAim.updateAim(xDown && !xWasDown, driverOverride);
                 xWasDown = xDown;
-                if (!aiming) {
-                    if (gamepad1.options && !LimelightTuning.FIELD_CONFIGURED && !robotSystem.driveTrain.restoredFromAuto) {
+
+                    if (gamepad1.options) {
                         robotSystem.driveTrain.resetHeading();
                     }
-                }
+
                 robotSystem.driveTrain.fieldOrientedDrive(gamepad1);
 
                 // Intake + Transfer
@@ -67,7 +67,7 @@ public class TeleopBlue extends LinearOpMode {
 
                 // Shooter
                 if (gamepad1.right_trigger_pressed) {
-                    robotSystem.shooter.targetVel = 1145;
+                    robotSystem.shooter.targetVel = 1680;
                 }
                 if (gamepad1.left_trigger_pressed) {
                     robotSystem.shooter.targetVel = 0;
