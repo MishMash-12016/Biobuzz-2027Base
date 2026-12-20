@@ -1,12 +1,12 @@
 package com.example.meepmeeptest;
 
 import com.acmerobotics.roadrunner.geometry.Pose2d;
-import com.acmerobotics.roadrunner.geometry.Vector2d;
 
-import java.awt.Image;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import javax.imageio.ImageIO;
+
 import org.rowlandhall.meepmeep.roadrunner.DefaultBotBuilder;
 import org.rowlandhall.meepmeep.roadrunner.entity.RoadRunnerBotEntity;
 
@@ -25,65 +25,25 @@ public class MeepMeep {
                         .setTangent(Math.toRadians(200))
                         .splineToLinearHeading(new Pose2d(17, -60, Math.toRadians(270)), Math.toRadians(250))
                         .setTangent(Math.toRadians(90))
-
                         .splineToLinearHeading(new Pose2d(17, -50, Math.toRadians(270)), Math.toRadians(90))
                         .setTangent(Math.toRadians(270))
-
-                        .splineToLinearHeading(new Pose2d(17, -50, Math.toRadians(270)), Math.toRadians(90))
-
-
-
-
-
-
+                        .splineToLinearHeading(new Pose2d(17, -57, Math.toRadians(270)), Math.toRadians(90))
                         .build();
-
             });
-    //   .setTangent(Math.toRadians(180))
-                      //  .splineToLinearHeading(new Pose2d(61, -60.5, Math.toRadians(0)), Math.toRadians(0))
-//
-                        //.setTangent(Math.toRadians(180))
-                      //  .splineToSplineHeading(new Pose2d(0, -52, Math.toRadians(180)), Math.toRadians(180))
-                       // .setTangent(Math.toRadians(180))
-                       //  .splineTo(new Vector2d(-54, -17), Math.toRadians(180))
 
-
-
-
-
-
-
-
-                    //
-                    //                            // Go Park
-                   // .splineToSplineHeading(
-                      //  new Pose2d(10, -42, Math.toRadians(180)), Math.toRadians(180))
-                   // .splineTo(new Vector2d(-41, -21), Math.toRadians(110))
-                   // .splineTo(
-                  //      new Vector2d(-56, -10), Math.toRadians(180))
-//                        .setTangent(Math.toRadians(345))
-//                        .splineToLinearHeading(
-//                                new Pose2d(-43, -57, Math.toRadians(180)), Math.toRadians(275)).build();
-    {
-    Image img;
-    img =
-        ImageIO.read(
-            new File(
-                "MeepMeepTest/src/main/java/com/example/meepmeeptest/FieldPictures/DarkField_Image.png"));
-    try {
-      img =
-          ImageIO.read(
-              new File(
-                  "MeepMeepTest/src/main/java/com/example/meepmeeptest/FieldPictures/DarkField_Image.png"));
-    } catch (IOException e) {
+    Path field = Path.of("src/main/java/com/example/meepmeeptest/FieldPictures/DarkField_Image.png");
+    if (!Files.isRegularFile(field)) field = Path.of("MeepMeepTest").resolve(field);
+    if (Files.isRegularFile(field)) {
+      meepMeep.setBackground(ImageIO.read(field.toFile()));
+    } else {
+      meepMeep.setBackground(org.rowlandhall.meepmeep.MeepMeep.Background.GRID_BLUE);
     }
 
     meepMeep
-        .setBackground(img)
         .setDarkMode(true)
         .setBackgroundAlpha(0.95f)
         .addEntity(myBot)
         .start();
   }
 }
-}
+

@@ -26,10 +26,10 @@ import org.firstinspires.ftc.teamcode.Subsystem.FlowerIntake;
 import org.firstinspires.ftc.teamcode.Subsystem.Intake;
 
 @Config
-@Autonomous(group = "AutonomousRed")
+@Autonomous(group = "AutonomousBlue")
 public class teambetterthanusblue extends LinearOpMode {
 
-    public static double SHOOTER_VELOCITY = 1675;
+    public static double SHOOTER_VELOCITY = 1650;
     public static double INTAKE_TRANSFER_TIME = 2.0;
 
 
@@ -48,12 +48,12 @@ public class teambetterthanusblue extends LinearOpMode {
                 drive
                         .actionBuilder(startPose)
                         .setTangent(Math.toRadians(0))
-                        .splineToLinearHeading(new Pose2d(-56, -16, Math.toRadians(180)), Math.toRadians(0));
+                        .splineToLinearHeading(new Pose2d(-59, -16, Math.toRadians(180)), Math.toRadians(0));
         TrajectoryActionBuilder fromSecondShootPoseToPark =
                 fromStartToScoreTwo.endTrajectory()
                         .fresh()
                         .setTangent(Math.toRadians(90))
-                        .splineToLinearHeading(new Pose2d(-44, -60, Math.toRadians(0)), Math.toRadians(90),slowdrive,slowaccsel);
+                        .splineToLinearHeading(new Pose2d(-44, -62, Math.toRadians(0)), Math.toRadians(90),slowdrive,slowaccsel);
 
 
         Action ActionFromStartPoseToShoot = fromStartToScoreTwo.build();
@@ -73,14 +73,14 @@ public class teambetterthanusblue extends LinearOpMode {
                 ActionFromStartPoseToShoot,
                 robotSystem.stopper.downAction(),
                 new RaceAction(
-                        new SleepAction(23),
-                        packet -> !robotSystem.hiveAim.isTipBlueAudience()
+                        packet -> !robotSystem.hiveAim.isTipBlueAudience() || getRuntime() > 20
                 ),
+                new SleepAction(3),
                 robotSystem.shooter.spinAction(SHOOTER_VELOCITY),
-                new SleepAction(23),
+                new SleepAction(1.5),
                 robotSystem.intake.collectAction(),
                 robotSystem.transfer.runTransfer(),
-                new SleepAction(1),
+                new SleepAction(1.5),
 
                 ActionFromShootPoseToPark
 
@@ -108,4 +108,3 @@ public class teambetterthanusblue extends LinearOpMode {
 
 
     }}
-

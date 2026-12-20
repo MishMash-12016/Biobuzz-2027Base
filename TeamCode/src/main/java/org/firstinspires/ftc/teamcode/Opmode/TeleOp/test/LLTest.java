@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.RobotSystem;
 import org.firstinspires.ftc.teamcode.vision.HiveAim;
 import org.firstinspires.ftc.teamcode.vision.HiveAimMath;
-@Disabled
+
 
 @TeleOp(name = "LLTest", group = "Test")
 public class LLTest extends LinearOpMode {
