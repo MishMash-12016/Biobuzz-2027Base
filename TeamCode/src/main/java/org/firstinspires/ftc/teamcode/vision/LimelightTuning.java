@@ -11,9 +11,9 @@ import org.firstinspires.ftc.teamcode.Subsystem.DriveTrain;
 public final class LimelightTuning {
     // לשנות אם מתחילים באוטונומי / בעמדה אחרת (אחרי אוטונומי נשמר אוטומטית)
     public static boolean FIELD_CONFIGURED = true;
-    public static double START_X_METERS = DriveTrain.pinpoint.getPosX(DistanceUnit.METER) ;
-    public static double START_Y_METERS = DriveTrain.pinpoint.getPosY(DistanceUnit.METER) ;
-    public static double START_HEADING_DEG = DriveTrain.pinpoint.getHeading(AngleUnit.DEGREES);
+    public static double START_X_METERS = 0;
+    public static double START_Y_METERS = 0 ;
+    public static double START_HEADING_DEG = 0;
 
     public static int APRIL_TAG_PIPELINE = 0;
     public static boolean ENABLE_MEGATAG2 = true;

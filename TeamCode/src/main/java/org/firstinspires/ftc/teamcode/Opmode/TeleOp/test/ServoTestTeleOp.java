@@ -8,7 +8,6 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.Subsystem.FlowerIntake;
 import org.firstinspires.ftc.teamcode.Subsystem.Stopper;
-@Disabled
 
 @TeleOp(name = "Servo Calibration Test", group = "Test")
 public class ServoTestTeleOp extends LinearOpMode {
