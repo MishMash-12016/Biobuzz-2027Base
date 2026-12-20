@@ -1,14 +1,19 @@
 package org.firstinspires.ftc.teamcode.vision;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.Subsystem.DriveTrain;
 
 @Config
 public final class LimelightTuning {
     // לשנות אם מתחילים באוטונומי / בעמדה אחרת (אחרי אוטונומי נשמר אוטומטית)
     public static boolean FIELD_CONFIGURED = true;
-    public static double START_X_METERS = 1.575;
-    public static double START_Y_METERS = -0.940;
-    public static double START_HEADING_DEG = 0.0;
+    public static double START_X_METERS = 0;
+    public static double START_Y_METERS = 0 ;
+    public static double START_HEADING_DEG = 0;
 
     public static int APRIL_TAG_PIPELINE = 0;
     public static boolean ENABLE_MEGATAG2 = true;
@@ -22,9 +27,9 @@ public final class LimelightTuning {
     // לכוונן על רובוט
     public static double TURN_KD = 0.0;
     // לכוונן (0-1)
-    public static double MIN_TURN_POWER = 0.12;
+    public static double MIN_TURN_POWER = 0.40;
     // לכוונן (0-1)
-    public static double MAX_TURN_POWER = 0.30;
+    public static double MAX_TURN_POWER = 0.80;
 
     public static double CAMERA_PITCH_DEGREES = 30.0;
     public static double LENS_HEIGHT_METERS = 0.31;
@@ -56,8 +61,6 @@ public final class LimelightTuning {
         public double xMeters = 0.0;
         public double yMeters = 0.0;
         public boolean configured = false;
-
-        public HivePosition() {}
 
         public HivePosition(double xMeters, double yMeters, boolean configured) {
             this.xMeters = xMeters;

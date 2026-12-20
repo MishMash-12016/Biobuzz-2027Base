@@ -8,47 +8,68 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 @Config
-public class Stopper  {
+public class Stopper   extends SubsystemBase {
     private static Servo servo;
     private FtcDashboard Dashboard;
+    public static double down = 0.4;
+    public static double up = 0.55;
+    public static boolean isup =true;
 
-    public static double down = 0.6;
-    public static double up = 0.9;
 
     public void init(HardwareMap hardwareMap ){
         Dashboard = FtcDashboard.getInstance();
-        servo = hardwareMap.get(Servo.class, "stopper");
-        servo.scaleRange(0.0, 1.0);
+        servo = hardwareMap.tryGet(Servo.class, "stopper");
+        if (servo != null) {
+            servo.scaleRange(0.0, 1.0);
+        }
     }
 
-    public void up (){
-        servo.setPosition(up);
+    public static void up (){
+        if (servo != null) {
+            servo.setPosition(up);
+            isup=true;
+        }
+    }
+
+    public void printServoPosition() {
     }
 
     public static class Up implements Action{
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            servo.setPosition(up);
+            up();
             return false;
         }
-            public static Action up(){
+        public static Action upAction(){
             return new Up();
         }
     }
 
-    public void down(){
-        servo.setPosition(down);
+    public static void down(){
+        if (servo != null) {
+            servo.setPosition(down);
+            isup=false;
+        }
+    }
+
+    public boolean isIsup() {
+        return isup;
+    }
+
+    public void setPosition(double position) {
+        servo.setPosition(position);
     }
 
     public static class Down implements Action{
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            servo.setPosition(down);
+            down();
             return false;
         }
-        public static Action down(){
+        public static Action downAction(){
             return new Down();
         }
     }
@@ -64,10 +85,4 @@ public class Stopper  {
         posepacket.put("Servo Direction" , Stopper.servo.getDirection());
         Dashboard.sendTelemetryPacket(posepacket);
     }
-
-
-
-
-
-
 }

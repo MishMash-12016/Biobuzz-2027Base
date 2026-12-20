@@ -13,34 +13,54 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.RobotLog;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
-
+import com.seattlesolvers.solverslib.command.Command;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
+import org.firstinspires.ftc.teamcode.Librarys.MecanumDrive;
+import org.firstinspires.ftc.teamcode.Librarys.PinpointLocalizer;
+import org.firstinspires.ftc.teamcode.RobotSystem;
+
 public class DriveTrain extends SubsystemBase {
     private static final MecanumKinematics POWER_KINEMATICS = new MecanumKinematics(1.0);
-    public static double lastHeading;
-    public static Pose2D savedAutoPose = null;
+    public static double lastHeading ;
+    private static volatile Pose2D savedAutoPose;
     public boolean restoredFromAuto = false;
 
     private DcMotor frontLeft;
     private DcMotor frontRight;
     private DcMotor backLeft;
     private DcMotor backRight;
-    public GoBildaPinpointDriver pinpoint;
+    public static GoBildaPinpointDriver pinpoint;
 
     private FtcDashboard Dashboard;
 
+    public static void clearSavedAutoPose() {
+        savedAutoPose = null;
+    }
+
+    public static void saveFinalAutoPose(MecanumDrive drive) {
+        PinpointLocalizer pinpoint = (PinpointLocalizer) drive.localizer;
+        if (!Thread.currentThread().isInterrupted()) {
+            try {
+                pinpoint.update();
+            } catch (RuntimeException e) {
+                RobotLog.ww("DriveTrain", e, "Could not read the final Pinpoint pose");
+            }
+        }
+        savePoseFromAuto(pinpoint.getLastMeasuredPose());
+    }
+
     public static void savePoseFromAuto(Pose2d pose) {
-        if (pose == null) return;
+        if (pose == null || !Double.isFinite(pose.position.x) || !Double.isFinite(pose.position.y)
+                || !Double.isFinite(pose.heading.toDouble())) return;
         savedAutoPose = new Pose2D(DistanceUnit.INCH, pose.position.x, pose.position.y,
                 AngleUnit.RADIANS, pose.heading.toDouble());
     }
-
     public void init(HardwareMap hardwareMap) {
-        Dashboard = FtcDashboard.getInstance();
         initDriveMotors(hardwareMap);
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
         if (savedAutoPose != null) {
@@ -60,7 +80,6 @@ public class DriveTrain extends SubsystemBase {
     }
 
     public void initDriveMotors(HardwareMap hardwareMap) {
-        // Initialize motors
         frontLeft = hardwareMap.get(DcMotor.class,  "fl");
         frontRight = hardwareMap.get(DcMotor.class, "fr");
         backLeft = hardwareMap.get(DcMotor.class,   "bl");
@@ -84,7 +103,6 @@ public class DriveTrain extends SubsystemBase {
 
     public void configurePinpoint(boolean resetImu) {
         // Odometry pod offsets relative to the tracking center (in millimeters)
-        pinpoint.setOffsets(-84.0, -168.0, DistanceUnit.MM);
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD,
                 GoBildaPinpointDriver.EncoderDirection.REVERSED);
@@ -93,9 +111,7 @@ public class DriveTrain extends SubsystemBase {
         }
     }
 
-    /**
-     * Updates the Pinpoint odometry computer.
-     */
+
     public void update() {
         pinpoint.update();
     }
@@ -106,6 +122,9 @@ public class DriveTrain extends SubsystemBase {
 
     public void driveRobotCentric(double strafeRightPower, double driveForwardPower, double turnRightPower) {
         setDrivePowers(new PoseVelocity2d(new Vector2d(driveForwardPower, -strafeRightPower), -turnRightPower));
+    }
+    public void driveRobotCentricslow(double strafeRightPower, double driveForwardPower, double turnRightPower) {
+        setslowDrivePowers(new PoseVelocity2d(new Vector2d(driveForwardPower, -strafeRightPower), -turnRightPower));
     }
 
     public void setDrivePowers(PoseVelocity2d powers) {
@@ -125,7 +144,7 @@ public class DriveTrain extends SubsystemBase {
         double fieldRightPower = Math.abs(gamepad.left_stick_x) > 0.1 ? gamepad.left_stick_x : 0.0;
         double turnRightPower = Math.abs(gamepad.right_stick_x) > 0.1 ? gamepad.right_stick_x : 0.0;
 
-        double robotHeadingRadians = pinpoint.getPosition().getHeading(AngleUnit.RADIANS);
+        double robotHeadingRadians = pinpoint.getHeading(AngleUnit.RADIANS)-Math.toRadians(90);
         double robotStrafeRightPower = fieldRightPower * Math.cos(-robotHeadingRadians)
                 - fieldForwardPower * Math.sin(-robotHeadingRadians);
         double robotDriveForwardPower = fieldRightPower * Math.sin(-robotHeadingRadians)
@@ -135,21 +154,17 @@ public class DriveTrain extends SubsystemBase {
     }
 
 
-    /**
-     * Returns the current Pose2D position and heading from the Pinpoint localizer.
-     */
+
     public Pose2D getPosition() {
         return pinpoint.getPosition();
     }
-    /**
-     * Resets the Pinpoint position and IMU heading back to zero.
-     */
+
     public void resetPose() {
         pinpoint.resetPosAndIMU();
     }
 
     public void resetHeading(){
-        pinpoint.setHeading(0, AngleUnit.RADIANS);
+        pinpoint.setHeading(Math.toRadians(90), AngleUnit.RADIANS);
     }
 
     public void locationPacket() {
@@ -157,5 +172,15 @@ public class DriveTrain extends SubsystemBase {
         TelemetryPacket locationPacket = new TelemetryPacket();
         locationPacket.put("Field Location", pinpoint.getPosition());
         Dashboard.sendTelemetryPacket(locationPacket);
+    }
+    public void setslowDrivePowers(PoseVelocity2d powers) {
+        MecanumKinematics.WheelVelocities<Time> wheels =
+                POWER_KINEMATICS.inverse(PoseVelocity2dDual.constant(powers, 1));
+        double normalization = Math.max(1.0,
+                Math.abs(powers.linearVel.x) + Math.abs(powers.linearVel.y) + Math.abs(powers.angVel));
+        frontLeft.setPower(wheels.leftFront.value() / normalization/3);
+        backLeft.setPower(wheels.leftBack.value() / normalization/3);
+        frontRight.setPower(wheels.rightFront.value() / normalization/3);
+        backRight.setPower(wheels.rightBack.value() / normalization/3);
     }
 }

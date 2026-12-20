@@ -9,12 +9,13 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
-public class Intake extends SubsystemBase {
+public class Intake  extends SubsystemBase {
     private static DcMotor intake;
 
     public void init(HardwareMap hardwareMap ){
         intake = hardwareMap.get(DcMotor.class, "intake");
-        intake.setDirection(DcMotorSimple.Direction.FORWARD);
+
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
     }
 
 
@@ -26,7 +27,7 @@ public class Intake extends SubsystemBase {
 
         @Override
     public boolean run(@NonNull TelemetryPacket packet) {
-        intake.setPower(1);
+        intake.setPower(0.6);
         return false;
     }
 
@@ -36,7 +37,7 @@ public class Intake extends SubsystemBase {
     }
 
     public static void eject(){
-        intake.setPower(-1);
+        intake.setPower(-0.6);
     }
 
     public static class Eject implements Action{
